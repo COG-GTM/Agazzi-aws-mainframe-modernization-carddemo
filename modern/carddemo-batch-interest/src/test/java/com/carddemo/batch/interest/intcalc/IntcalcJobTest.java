@@ -161,4 +161,29 @@ class IntcalcJobTest {
             "FILE STATUS IS: NNNN0023",
             "ABENDING PROGRAM");
   }
+
+  @Test
+  void multiCardAccountUsesLexicographicallySmallestCardNum() throws Exception {
+    db.load(ACCOUNT, groups.input("ACCTDATA"));
+    db.load(CARD_XREF, groups.input("CARDXREF"));
+    db.load(TRAN_CAT_BALANCE, groups.input("TCATBALF"));
+    db.load(DISCLOSURE_GROUP, groups.input("DISCGRP"));
+    // Insert a second card for account 1 that sorts BEFORE the fixture card, and one that sorts
+    // AFTER, to verify batched xref loading picks the lexicographically smallest card number.
+    jdbc.update(
+        "INSERT INTO card_xref (xref_card_num, xref_cust_id, xref_acct_id, filler) "
+            + "VALUES ('0000000000000001', 1, 1, ''), ('9999999999999999', 1, 1, '')");
+
+    JobExecution ex = launcher.run(job, params("multicard"));
+
+    assertThat(ex.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+    List<String> systran = Generations.current(generations, IntcalcTasklet.SYSTRAN);
+    assertThat(systran)
+        .anySatisfy(
+            line -> {
+              var rec = CoreCodecs.TRANSACTION.decodeLine(line);
+              assertThat(rec.tranDesc()).contains("00000000001");
+              assertThat(rec.tranCardNum()).isEqualTo("0000000000000001");
+            });
+  }
 }
