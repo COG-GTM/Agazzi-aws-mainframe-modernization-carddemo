@@ -172,18 +172,19 @@ class IntcalcJobTest {
     // AFTER, to verify batched xref loading picks the lexicographically smallest card number.
     jdbc.update(
         "INSERT INTO card_xref (xref_card_num, xref_cust_id, xref_acct_id, filler) "
-            + "VALUES ('0000000000000001', 1, 1, ''), ('9999999999999999', 1, 1, '')");
+            + "VALUES ('0000000000000001', 1, 1, '              '), "
+            + "('9999999999999999', 1, 1, '              ')");
 
     JobExecution ex = launcher.run(job, params("multicard"));
 
     assertThat(ex.getStatus()).isEqualTo(BatchStatus.COMPLETED);
-    List<String> systran = Generations.current(generations, IntcalcTasklet.SYSTRAN);
-    assertThat(systran)
-        .anySatisfy(
-            line -> {
-              var rec = CoreCodecs.TRANSACTION.decodeLine(line);
-              assertThat(rec.tranDesc()).contains("00000000001");
-              assertThat(rec.tranCardNum()).isEqualTo("0000000000000001");
-            });
+    List<com.carddemo.contracts.record.TransactionRecord> acct1Txns =
+        Generations.current(generations, IntcalcTasklet.SYSTRAN).stream()
+            .map(CoreCodecs.TRANSACTION::decodeLine)
+            .filter(rec -> rec.tranDesc().contains("00000000001"))
+            .toList();
+    assertThat(acct1Txns).isNotEmpty();
+    assertThat(acct1Txns)
+        .allSatisfy(rec -> assertThat(rec.tranCardNum()).isEqualTo("0000000000000001"));
   }
 }
