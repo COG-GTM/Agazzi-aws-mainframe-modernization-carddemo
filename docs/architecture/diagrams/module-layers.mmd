@@ -5,9 +5,9 @@ flowchart TB
   subgraph online["Online modules (CICS transaction replacements)"]
     direction LR
     oauth["online-auth<br/>sign-on, menus,<br/>SecurityFilterChain"]
-    oacct["online-account<br/>view / update / bill pay"]
+    oacct["online-account<br/>view / update"]
     ocard["online-card<br/>list / view / update"]
-    otran["online-transaction<br/>list / view / add / reports"]
+    otran["online-transaction<br/>list / view / add,<br/>bill pay, reports"]
     ouser["online-useradmin<br/>user CRUD"]
   end
   subgraph ext["Optional extensions (feature flags)"]

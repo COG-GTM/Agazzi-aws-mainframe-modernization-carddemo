@@ -44,7 +44,7 @@ This repository contains two implementations: the original COBOL application in 
 
 The `modern/` directory holds a full Java 21 re-implementation of CardDemo, built and tested alongside the COBOL sources:
 
-- **Backend:** a 22-module Maven reactor (Spring Boot 3.3, Spring Batch, Spring Security, JPA, Flyway) packaged as one application, `carddemo-app`. Every BMS screen is a REST endpoint under `/api/v1/screens/...` and every JCL job is a Spring Batch job with the same name.
+- **Backend:** a 22-module Maven reactor (Spring Boot 3.3, Spring Batch, Spring Security, JPA, Flyway) packaged as one application, `carddemo-app`. Every BMS screen is a REST endpoint under `/api/v1/screens/...` and the JCL jobs are Spring Batch jobs with the same names.
 - **Data:** PostgreSQL 16 replaces VSAM; `carddemo-datamigration` loads VSAM exports into PostgreSQL and can unload them back for rollback. Amazon SQS (LocalStack locally) replaces MQ.
 - **Frontend:** a React 18 + TypeScript SPA in [`modern/frontend`](modern/frontend) replaces the 3270 BMS screens.
 - **Deployment:** Terraform for AWS (ECS Fargate, ALB, RDS PostgreSQL, SQS, S3, Secrets Manager, KMS) in [`modern/deploy`](modern/deploy). It is validated offline and has not been applied to an AWS account.
