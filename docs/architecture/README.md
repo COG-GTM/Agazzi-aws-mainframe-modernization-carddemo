@@ -23,7 +23,7 @@ npx -p @mermaid-js/mermaid-cli mmdc -i docs/architecture/diagrams/<name>.mmd -o 
 Source: [`diagrams/system-context.mmd`](diagrams/system-context.mmd)
 
 - **Screens.** Each BMS map / CICS transaction (for example `COSGN00` sign-on, `COACTVW` account view, `COTRN02` add transaction) becomes a REST endpoint under `/api/v1/screens/<program>` in the OpenAPI contract [`modern/carddemo-contracts/src/main/resources/openapi/openapi.yaml`](../../modern/carddemo-contracts/src/main/resources/openapi/openapi.yaml), and a page of the React SPA. PF-key semantics (PF3 back, PF7/PF8 paging, and so on) are kept in the request and response DTOs.
-- **Batch.** Each JCL job becomes a Spring Batch job with the same name (`POSTTRAN`, `TRANBKP`, `COMBTRAN`, `DALYREJS`, `CBPAUP0J`, ...). VSAM files become PostgreSQL tables (schema in the Flyway migrations under each module's `src/main/resources/db/migration`), and GDG datasets are stored through the `GenerationStore` port.
+- **Batch.** Each JCL job becomes a Spring Batch job with the same name (`POSTTRAN`, `TRANBKP`, `COMBTRAN`, `DALYREJS`, `CBPAUP0J`, ...). VSAM files become PostgreSQL tables (schema in the Flyway migrations under each module's `src/main/resources/db/migration`), and GDG datasets are stored through the `GenerationStore` port (filesystem implementation).
 - **Records.** `carddemo-copybook` encodes and decodes the fixed-width EBCDIC records described by the copybooks in `app/cpy`, so files can be exchanged with the mainframe unchanged.
 - **Data migration.** `carddemo-datamigration` provides the `VSAM_TO_RELATIONAL` load used at cutover and the `RELATIONAL_TO_VSAM` unload kept as the rollback path. The cutover runbook and scripts are in [`modern/tools/cutover`](../../modern/tools/cutover).
 - **MQ.** The MQ-based optional features (authorization requests, account inquiry) use the `MessageChannelPort`, backed by Amazon SQS in AWS and LocalStack locally.
@@ -72,7 +72,9 @@ The compose file sets local-only database settings and the `local` profile; Flyw
 
 Source: [`diagrams/aws-deployment.mmd`](diagrams/aws-deployment.mmd). Details and variables: [`modern/deploy/README.md`](../../modern/deploy/README.md).
 
-The Terraform in `modern/deploy/terraform` deploys into an existing VPC: an HTTPS Application Load Balancer in front of an ECS Fargate service running the app image, an ECS task definition for batch runs, RDS PostgreSQL 16 (TLS `verify-full`, password generated and kept by RDS in Secrets Manager), SQS queues with dead-letter queues (`report-requests`, `auth-requests`, `auth-responses`), an S3 bucket for GDG generations and an S3 archive bucket that transitions to Glacier, one KMS key for data at rest, and CloudWatch Logs. The repository validates this Terraform offline only; it has not been applied to an AWS account.
+The Terraform in `modern/deploy/terraform` deploys into an existing VPC: an HTTPS Application Load Balancer in front of an ECS Fargate service running the app image, an ECS task definition for batch runs, RDS PostgreSQL 16 (TLS `verify-full`, password generated and kept by RDS in Secrets Manager), SQS queues with dead-letter queues (`report-requests`, `auth-requests`, `auth-responses`), an S3 bucket for GDG generations (the app does not use it yet: GDG generations are always written by the filesystem `GenerationStore`; see `carddemo.gdg.type` below) and an S3 archive bucket that transitions to Glacier, one KMS key for data at rest, and CloudWatch Logs. The repository validates this Terraform offline only; it has not been applied to an AWS account.
+
+Known gap: the Terraform sets `CARDDEMO_GDG_TYPE=s3` and `CARDDEMO_GDG_BUCKET`, and `application.yml` maps them to `carddemo.gdg.type` / `carddemo.gdg.bucket`, but no code reads those properties and `FileSystemGenerationStore` is the only `GenerationStore` implementation, so on ECS GDG files would land on the task's ephemeral disk.
 
 ## 5. Build and test
 

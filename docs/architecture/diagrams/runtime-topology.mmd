@@ -14,6 +14,6 @@ flowchart LR
   end
   web --> db[("PostgreSQL 16<br/>business tables, Spring Batch<br/>and Spring Session metadata")]
   jobs --> db
-  jobs --> gdg[("GDG generations<br/>GenerationStore")]
+  jobs --> gdg[("GDG generations<br/>filesystem GenerationStore")]
   msg -->|"type sqs (LocalStack locally)"| sqs["SQS queues + DLQs"]
   msg -->|"type in-memory (default)"| mem["in-process channel"]
