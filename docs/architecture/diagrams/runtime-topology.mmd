@@ -1,0 +1,19 @@
+flowchart LR
+  user["Browser"] --> spa["React SPA (Vite)<br/>dev server :5173 proxies /api"]
+  spa -->|"JSON, session cookie + CSRF"| web
+  subgraph appbox["carddemo-app (one JAR: web mode or batch mode)"]
+    direction TB
+    web["Spring MVC controllers<br/>/api/v1/screens/*<br/>/api/v1/jobs/{executionId}<br/>/api/v1/ext/mqinquiry"]
+    sched["Scheduler triggers<br/>daily / weekly / monthly cron"]
+    jobs["Spring Batch jobs"]
+    msg["MessageChannelPort"]
+    web -->|"report request"| jobs
+    sched --> jobs
+    runjob["tools/cutover/run-job.sh<br/>one job, no web server"] --> jobs
+    web --> msg
+  end
+  web --> db[("PostgreSQL 16<br/>business tables, Spring Batch<br/>and Spring Session metadata")]
+  jobs --> db
+  jobs --> gdg[("GDG generations<br/>GenerationStore")]
+  msg -->|"type sqs (LocalStack locally)"| sqs["SQS queues + DLQs"]
+  msg -->|"type in-memory (default)"| mem["in-process channel"]

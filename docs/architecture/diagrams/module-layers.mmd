@@ -1,0 +1,40 @@
+flowchart TB
+  app["carddemo-app<br/>Spring Boot entry point, profiles, Docker image"]
+  parity["carddemo-parity<br/>COBOL parity tests (depends on app)"]
+  sec["security (carddemo-security)<br/>security headers, audit hardening"]
+  subgraph online["Online modules (CICS transaction replacements)"]
+    direction LR
+    oauth["online-auth<br/>sign-on, menus,<br/>SecurityFilterChain"]
+    oacct["online-account<br/>view / update / bill pay"]
+    ocard["online-card<br/>list / view / update"]
+    otran["online-transaction<br/>list / view / add / reports"]
+    ouser["online-useradmin<br/>user CRUD"]
+  end
+  subgraph ext["Optional extensions (feature flags)"]
+    direction LR
+    x1["ext-authorization<br/>pending auths + fraud"]
+    x2["ext-trantype<br/>transaction types"]
+    x3["ext-mqinquiry<br/>account inquiry"]
+  end
+  subgraph batch["Batch modules (JCL job replacements)"]
+    direction LR
+    bpost["batch-posting"]
+    bint["batch-interest"]
+    brep["batch-reports"]
+    blife["batch-datalifecycle"]
+    borch["batch-orchestration"]
+    dm["datamigration"]
+  end
+  ocommon["online-common<br/>screen DTOs, PF-key and session handling"]
+  domain["carddemo-domain<br/>JPA entities + repositories"]
+  copybook["carddemo-copybook<br/>fixed-width EBCDIC codecs"]
+  platform["carddemo-platform<br/>adapters: messaging, GDG store, clock, wait"]
+  contracts["carddemo-contracts<br/>port interfaces + OpenAPI contract"]
+
+  parity --> app
+  app --> sec & online & ext & batch
+  online --> ocommon
+  ext --> ocommon
+  online & ext & batch --> domain & copybook & platform
+  ocommon --> platform
+  domain & copybook & platform & sec --> contracts

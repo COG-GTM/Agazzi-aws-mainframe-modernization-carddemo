@@ -1,0 +1,23 @@
+flowchart LR
+  internet["Users<br/>(allowed_ingress_cidrs)"] -->|"HTTPS :443<br/>ACM certificate"| alb["Application Load Balancer"]
+  img["Container image (var.image)<br/>built from modern/Dockerfile"]
+  subgraph vpc["Existing VPC (vpc_id and subnets passed in)"]
+    direction TB
+    alb -->|":8080"| ecs["ECS Fargate service<br/>carddemo-app, profile aws"]
+    batchtd["ECS batch task definition<br/>same image, one job per run"]
+    rds[("RDS PostgreSQL 16<br/>TLS verify-full")]
+  end
+  img -.-> ecs
+  img -.-> batchtd
+  ecs --> rds
+  batchtd --> rds
+  subgraph managed["Managed AWS services (encrypted with one KMS key)"]
+    direction TB
+    sqs["SQS queues + DLQs<br/>report-requests, auth-requests, auth-responses"]
+    gdg[("S3 GDG bucket<br/>versioned, retention")]
+    arch[("S3 archive bucket<br/>Glacier transition")]
+    sm["Secrets Manager<br/>RDS-managed DB password, app secrets"]
+    logs["CloudWatch Logs<br/>90-day retention"]
+  end
+  ecs --> managed
+  batchtd --> managed
