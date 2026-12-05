@@ -44,7 +44,7 @@ This repository contains two implementations: the original COBOL application in 
 
 The `modern/` directory holds a full Java 21 re-implementation of CardDemo, built and tested alongside the COBOL sources:
 
-- **Backend:** a 22-module Maven reactor (Spring Boot 3.3, Spring Batch, Spring Security, JPA, Flyway) packaged as one application, `carddemo-app`. Every CICS transaction is a REST endpoint under `/api/v1/screens/...` and every JCL job is a Spring Batch job with the same name.
+- **Backend:** a 22-module Maven reactor (Spring Boot 3.3, Spring Batch, Spring Security, JPA, Flyway) packaged as one application, `carddemo-app`. Every BMS screen is a REST endpoint under `/api/v1/screens/...` and every JCL job is a Spring Batch job with the same name.
 - **Data:** PostgreSQL 16 replaces VSAM; `carddemo-datamigration` loads VSAM exports into PostgreSQL and can unload them back for rollback. Amazon SQS (LocalStack locally) replaces MQ.
 - **Frontend:** a React 18 + TypeScript SPA in [`modern/frontend`](modern/frontend) replaces the 3270 BMS screens.
 - **Deployment:** Terraform for AWS (ECS Fargate, ALB, RDS PostgreSQL, SQS, S3, Secrets Manager, KMS) in [`modern/deploy`](modern/deploy). It is validated offline and has not been applied to an AWS account.
@@ -58,10 +58,12 @@ Quick start (needs Java 21, Maven, Node 20+ and Docker; no AWS account or real c
 
 ```sh
 cd modern
-mvn -B verify                         # build and run the Java tests
-docker compose up --build             # PostgreSQL, LocalStack SQS and the app on http://localhost:8080
+mvn -B verify                         # build and run the Java unit tests
+docker compose up --build -d          # PostgreSQL, LocalStack SQS and the app on http://localhost:8080
 cd frontend && npm ci && npm test && npm run build   # SPA tests and production build
 ```
+
+The Compose ports listen on all network interfaces and the database is seeded with demo users, so run it only on a trusted machine.
 
 See [`modern/frontend/README.md`](modern/frontend/README.md) for running the SPA in development and [`modern/deploy/README.md`](modern/deploy/README.md) for the AWS deployment. The original migration plan is in [`docs/MIGRATION_PLAN_JAVA21.md`](docs/MIGRATION_PLAN_JAVA21.md); the final integration report is [`modern/docs/PHASE5_REPORT.md`](modern/docs/PHASE5_REPORT.md).
 

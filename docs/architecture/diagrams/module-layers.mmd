@@ -31,10 +31,11 @@ flowchart TB
   platform["carddemo-platform<br/>adapters: messaging, GDG store, clock, wait"]
   contracts["carddemo-contracts<br/>port interfaces + OpenAPI contract"]
 
-  parity --> app
+  parity -.->|"test"| app
   app --> sec & online & ext & batch
   online --> ocommon
   ext --> ocommon
   online & ext & batch --> domain & copybook & platform
   ocommon --> platform
-  domain & copybook & platform & sec --> contracts
+  domain & copybook & platform --> contracts
+  sec -.->|"test"| contracts

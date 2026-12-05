@@ -12,8 +12,11 @@ The modern system re-implements every online transaction and batch job of `app/`
 Diagram sources are Mermaid files (`.mmd`) in [`diagrams/`](diagrams) next to their rendered `.svg` and `.png`. To re-render after editing a source:
 
 ```sh
-npx -p @mermaid-js/mermaid-cli mmdc -i docs/architecture/diagrams/<name>.mmd -o docs/architecture/diagrams/<name>.svg
-npx -p @mermaid-js/mermaid-cli mmdc -i docs/architecture/diagrams/<name>.mmd -o docs/architecture/diagrams/<name>.png -s 2 -b white
+cd docs/architecture/diagrams
+for name in system-context module-layers runtime-topology aws-deployment; do
+  npx -p @mermaid-js/mermaid-cli mmdc -i "$name.mmd" -o "$name.svg"
+  npx -p @mermaid-js/mermaid-cli mmdc -i "$name.mmd" -o "$name.png" -s 2 -b white
+done
 ```
 
 ## 1. How the modern system relates to the COBOL application
@@ -22,10 +25,10 @@ npx -p @mermaid-js/mermaid-cli mmdc -i docs/architecture/diagrams/<name>.mmd -o 
 
 Source: [`diagrams/system-context.mmd`](diagrams/system-context.mmd)
 
-- **Screens.** Each BMS map / CICS transaction (for example `COSGN00` sign-on, `COACTVW` account view, `COTRN02` add transaction) becomes a REST endpoint under `/api/v1/screens/<program>` in the OpenAPI contract [`modern/carddemo-contracts/src/main/resources/openapi/openapi.yaml`](../../modern/carddemo-contracts/src/main/resources/openapi/openapi.yaml), and a page of the React SPA. PF-key semantics (PF3 back, PF7/PF8 paging, and so on) are kept in the request and response DTOs.
+- **Screens.** Each BMS mapset (for example `COSGN00` sign-on, `COACTVW` account view, `COTRN02` add transaction) becomes a REST endpoint under `/api/v1/screens/<mapset in lower case>` in the OpenAPI contract [`modern/carddemo-contracts/src/main/resources/openapi/openapi.yaml`](../../modern/carddemo-contracts/src/main/resources/openapi/openapi.yaml), and a page of the React SPA. The MQ account inquiry transactions are exposed under `/api/v1/ext/mqinquiry` instead. PF-key semantics (PF3 back, PF7/PF8 paging, and so on) are kept in the request and response DTOs.
 - **Batch.** Each JCL job becomes a Spring Batch job with the same name (`POSTTRAN`, `TRANBKP`, `COMBTRAN`, `DALYREJS`, `CBPAUP0J`, ...). VSAM files become PostgreSQL tables (schema in the Flyway migrations under each module's `src/main/resources/db/migration`), and GDG datasets are stored through the `GenerationStore` port (filesystem implementation).
 - **Records.** `carddemo-copybook` encodes and decodes the fixed-width EBCDIC records described by the copybooks in `app/cpy`, so files can be exchanged with the mainframe unchanged.
-- **Data migration.** `carddemo-datamigration` provides the `VSAM_TO_RELATIONAL` load used at cutover and the `RELATIONAL_TO_VSAM` unload kept as the rollback path. The cutover runbook and scripts are in [`modern/tools/cutover`](../../modern/tools/cutover).
+- **Data migration.** `carddemo-datamigration` provides the `vsamToRelational` load used at cutover and the `relationalToVsam` unload kept as the rollback path. These jobs are not part of `carddemo-app`; they run through the module's `MigrateDataCli` with `carddemo.datamigration.enabled=true`. The cutover runbook and scripts are in [`modern/tools/cutover`](../../modern/tools/cutover).
 - **MQ.** The MQ-based optional features (authorization requests, account inquiry) use the `MessageChannelPort`, backed by Amazon SQS in AWS and LocalStack locally.
 - **Parity.** `carddemo-parity` runs the Java jobs against golden-master outputs captured from the COBOL programs (compiled with GnuCOBOL; see the READMEs under `modern/carddemo-parity/src/test/resources/golden/`) and compares them record by record. The `Modern CI` workflow runs these checks.
 
@@ -35,7 +38,7 @@ Background and the original plan: [`docs/MIGRATION_PLAN_JAVA21.md`](../MIGRATION
 
 ![Maven modules and dependencies](diagrams/module-layers.svg)
 
-Source: [`diagrams/module-layers.mmd`](diagrams/module-layers.mmd). Arrows are Maven dependencies (`modern/*/pom.xml`).
+Source: [`diagrams/module-layers.mmd`](diagrams/module-layers.mmd). Solid arrows are compile-scope Maven dependencies (`modern/*/pom.xml`); dotted arrows are test-scope. `carddemo-app` also depends directly on every core module; those edges are left out for readability.
 
 | Layer | Modules | Role |
 |-------|---------|------|
@@ -53,7 +56,7 @@ Source: [`diagrams/module-layers.mmd`](diagrams/module-layers.mmd). Arrows are M
 Source: [`diagrams/runtime-topology.mmd`](diagrams/runtime-topology.mmd)
 
 - The SPA (React 18, TypeScript, Vite; [`modern/frontend/README.md`](../../modern/frontend/README.md)) calls the API with a session cookie and CSRF token. In development Vite serves it on port 5173 and proxies `/api` to `CARDDEMO_API` (a Prism mock of the OpenAPI contract on 4010, or the app on 8080).
-- The same JAR runs as the web application or, with `--spring.batch.job.enabled=true`, as a one-shot batch run of a single job (`modern/tools/cutover/run-job.sh`, or the ECS batch task in AWS). Inside the web app, scheduler triggers start the daily, weekly and monthly job chains and the report screen submits report jobs, whose status is read from `/api/v1/jobs/{executionId}`.
+- The same JAR runs as the web application or, when `--spring.batch.job.name=<JOB>` is given, as a one-shot batch run of that job with no web server (`modern/tools/cutover/run-job.sh`, or the ECS batch task in AWS). Inside the web app the report screen submits report jobs, whose status is read from `/api/v1/jobs/{executionId}`. Cron triggers for the daily, weekly and monthly job chains exist but are off unless `carddemo.orchestration.scheduler.enabled=true`.
 - Messaging defaults to an in-process channel; the `local` and `aws` profiles switch it to SQS.
 
 ### Running it locally
@@ -61,8 +64,10 @@ Source: [`diagrams/runtime-topology.mmd`](diagrams/runtime-topology.mmd)
 From `modern/` (needs Docker; no AWS account or real credentials):
 
 ```sh
-docker compose up --build        # PostgreSQL 16 :5432, LocalStack SQS :4566, app :8080
+docker compose up --build -d     # PostgreSQL 16 :5432, LocalStack SQS :4566, app :8080
 ```
+
+Compose publishes these ports on all network interfaces and the database is seeded with demo users, so run it only on a trusted machine or network.
 
 The compose file sets local-only database settings and the `local` profile; Flyway creates the schema and loads the sample data on start. To work on the UI only, run the SPA against the Prism mock (see the frontend README). Build and test commands are in [Build and test](#5-build-and-test).
 
@@ -72,7 +77,7 @@ The compose file sets local-only database settings and the `local` profile; Flyw
 
 Source: [`diagrams/aws-deployment.mmd`](diagrams/aws-deployment.mmd). Details and variables: [`modern/deploy/README.md`](../../modern/deploy/README.md).
 
-The Terraform in `modern/deploy/terraform` deploys into an existing VPC: an HTTPS Application Load Balancer in front of an ECS Fargate service running the app image, an ECS task definition for batch runs, RDS PostgreSQL 16 (TLS `verify-full`, password generated and kept by RDS in Secrets Manager), SQS queues with dead-letter queues (`report-requests`, `auth-requests`, `auth-responses`), an S3 bucket for GDG generations (the app does not use it yet: GDG generations are always written by the filesystem `GenerationStore`; see `carddemo.gdg.type` below) and an S3 archive bucket that transitions to Glacier, one KMS key for data at rest, and CloudWatch Logs. The repository validates this Terraform offline only; it has not been applied to an AWS account.
+The Terraform in `modern/deploy/terraform` deploys into an existing VPC: an HTTPS Application Load Balancer in front of an ECS Fargate service running the app image, an ECS task definition for batch runs (both use `var.image`, which must contain the RDS CA bundle at `db_ca_bundle_path`; the stock `modern/Dockerfile` image does not add it), RDS PostgreSQL 16 (TLS `verify-full`, password generated and kept by RDS in Secrets Manager), SQS queues with dead-letter queues (`report-requests`, `auth-requests`, `auth-responses`; no queues for the MQ inquiry extension), an S3 bucket for GDG generations (the app does not use it yet: GDG generations are always written by the filesystem `GenerationStore`; see `carddemo.gdg.type` below) and an S3 archive bucket that transitions to Glacier, one KMS key for RDS, S3, SQS and Secrets Manager, and a CloudWatch log group (not KMS-encrypted). The repository validates this Terraform offline only; it has not been applied to an AWS account.
 
 Known gap: the Terraform sets `CARDDEMO_GDG_TYPE=s3` and `CARDDEMO_GDG_BUCKET`, and `application.yml` maps them to `carddemo.gdg.type` / `carddemo.gdg.bucket`, but no code reads those properties and `FileSystemGenerationStore` is the only `GenerationStore` implementation, so on ECS GDG files would land on the task's ephemeral disk.
 
@@ -80,7 +85,8 @@ Known gap: the Terraform sets `CARDDEMO_GDG_TYPE=s3` and `CARDDEMO_GDG_BUCKET`, 
 
 | What | Command | Where |
 |------|---------|-------|
-| Java build, unit, integration and parity tests | `mvn -B verify` (Java 21) | `modern/` |
+| Java build and unit tests | `mvn -B verify` (Java 21) | `modern/` |
+| Integration and parity tests (as in CI) | `./mvnw -B -Pparity,it verify` (needs Docker and GnuCOBOL) | `modern/` |
 | SPA tests and build | `npm ci && npm test && npm run build` (Node 20+) | `modern/frontend/` |
 | Container image | `docker build -t carddemo-app:local .` | `modern/` |
 | Terraform check | `terraform init -backend=false && terraform validate` | `modern/deploy/terraform/` |

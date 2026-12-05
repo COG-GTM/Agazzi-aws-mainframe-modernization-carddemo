@@ -13,8 +13,8 @@ flowchart LR
     app --> sqs["SQS queues<br/>(replace MQ)"]
     batch["Spring Batch jobs<br/>(keep JCL job names)"] --> pg
   end
-  vsam -->|"EBCDIC export, VSAM_TO_RELATIONAL<br/>(carddemo-datamigration)"| pg
-  pg -->|"RELATIONAL_TO_VSAM<br/>(rollback path)"| vsam
+  vsam -->|"EBCDIC export, vsamToRelational<br/>(carddemo-datamigration)"| pg
+  pg -->|"relationalToVsam<br/>(rollback path)"| vsam
   copy["app/cpy copybooks"] -.->|"carddemo-copybook<br/>record codecs"| batch
   parity["carddemo-parity<br/>golden-master tests vs<br/>GnuCOBOL builds of app/cbl"] -.->|"compares outputs"| batch
   parity -.-> jcl
