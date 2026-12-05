@@ -1,5 +1,5 @@
 flowchart TB
-  app["carddemo-app<br/>Spring Boot entry point, profiles, Docker image"]
+  app["carddemo-app<br/>Spring Boot entry point, profiles,<br/>SQS messaging adapter, Docker image"]
   parity["carddemo-parity<br/>COBOL parity tests (depends on app)"]
   sec["security (carddemo-security)<br/>security headers, audit hardening"]
   subgraph online["Online modules (CICS transaction replacements)"]
@@ -28,7 +28,7 @@ flowchart TB
   ocommon["online-common<br/>screen DTOs, PF-key and session handling"]
   domain["carddemo-domain<br/>JPA entities + repositories"]
   copybook["carddemo-copybook<br/>fixed-width EBCDIC codecs"]
-  platform["carddemo-platform<br/>adapters: messaging, GDG store, clock, wait"]
+  platform["carddemo-platform<br/>adapters: in-memory messaging,<br/>GDG store, clock, wait"]
   contracts["carddemo-contracts<br/>port interfaces + OpenAPI contract"]
 
   parity -.->|"test"| app

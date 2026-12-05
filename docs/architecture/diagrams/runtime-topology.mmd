@@ -10,7 +10,7 @@ flowchart LR
     web -->|"report request"| jobs
     sched --> jobs
     runjob["tools/cutover/run-job.sh<br/>one job, no web server"] --> jobs
-    web --> msg
+    lst["MQ listeners<br/>(optional extensions)"] --> msg
   end
   web --> db[("PostgreSQL 16<br/>business tables, Spring Batch<br/>and Spring Session metadata")]
   jobs --> db

@@ -1,5 +1,5 @@
 flowchart LR
-  internet["Users<br/>(allowed_ingress_cidrs)"] -->|"HTTPS :443<br/>ACM certificate"| alb["Application Load Balancer"]
+  internet["Users<br/>(allowed_ingress_cidrs)"] -->|"HTTPS :443<br/>ACM certificate"| alb["Application Load Balancer<br/>/api/* returns 503 while maintenance_page=true (default)"]
   img["Container image (var.image)<br/>modern/Dockerfile + RDS CA bundle"]
   subgraph vpc["Existing VPC (vpc_id and subnets passed in)"]
     direction TB
