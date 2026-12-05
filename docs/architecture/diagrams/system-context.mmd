@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph legacy["Legacy CardDemo (app/) - IBM z/OS"]
+    direction TB
+    t3270["3270 terminal"] --> cics["CICS online<br/>COBOL + BMS maps"]
+    cics --> vsam[("VSAM KSDS files<br/>accounts, cards, customers,<br/>transactions, users")]
+    jcl["JCL batch jobs<br/>POSTTRAN, INTCALC, TRANREPT ..."] --> vsam
+    opt["Optional modules<br/>DB2, IMS, MQ"]
+  end
+  subgraph modern["Modern CardDemo (modern/) - Java 21"]
+    direction TB
+    spa["React SPA<br/>modern/frontend"] -->|"REST /api/v1/screens/*"| app["carddemo-app<br/>Spring Boot 3.3"]
+    app --> pg[("PostgreSQL 16<br/>Flyway schema")]
+    app --> sqs["SQS queues<br/>(replace MQ)"]
+    batch["Spring Batch jobs<br/>(keep JCL job names)"] --> pg
+  end
+  vsam -->|"EBCDIC export, vsamToRelational<br/>(carddemo-datamigration)"| pg
+  pg -->|"relationalToVsam<br/>(rollback path)"| vsam
+  copy["app/cpy copybooks"] -.->|"carddemo-copybook<br/>record codecs"| batch
+  parity["carddemo-parity<br/>golden-master tests vs<br/>GnuCOBOL builds of app/cbl"] -.->|"compares outputs"| batch
+  parity -.-> jcl

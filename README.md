@@ -8,6 +8,7 @@ CardDemo is a comprehensive mainframe application that simulates a credit card m
 
 ## Table of Contents
 - [Description](#description)
+- [Java 21 Modernization (`modern/`)](#java-21-modernization-modern)
 - [Technologies](#technologies)
 - [Optional Features](#optional-features)
 - [Installation](#installation)
@@ -36,6 +37,35 @@ CardDemo is a mainframe application designed to test and showcase AWS and partne
 - Test creation and automation
 
 The application intentionally incorporates various coding styles and patterns to exercise analysis, transformation, and migration tooling across different mainframe programming paradigms.
+
+This repository contains two implementations: the original COBOL application in [`app/`](app) (the rest of this README describes it), and a Java 21 rewrite of the same application in [`modern/`](modern), described in the next section.
+
+## Java 21 Modernization (`modern/`)
+
+The `modern/` directory holds a full Java 21 re-implementation of CardDemo, built and tested alongside the COBOL sources:
+
+- **Backend:** a 22-module Maven reactor (Spring Boot 3.3, Spring Batch, Spring Security, JPA, Flyway) packaged as one application, `carddemo-app`. Every BMS screen is a REST endpoint under `/api/v1/screens/...` and the JCL jobs are Spring Batch jobs with the same names.
+- **Data:** PostgreSQL 16 replaces VSAM; `carddemo-datamigration` loads VSAM exports into PostgreSQL and can unload them back for rollback. Amazon SQS (LocalStack locally) replaces MQ.
+- **Frontend:** a React 18 + TypeScript SPA in [`modern/frontend`](modern/frontend) replaces the 3270 BMS screens.
+- **Deployment:** Terraform for AWS (ECS Fargate, ALB, RDS PostgreSQL, SQS, S3, Secrets Manager, KMS) in [`modern/deploy`](modern/deploy). It is validated offline and has not been applied to an AWS account.
+- **Parity:** `carddemo-parity` compares the Java batch jobs against outputs of the COBOL programs.
+
+Architecture overview and diagrams (with editable Mermaid sources): **[docs/architecture/README.md](docs/architecture/README.md)**
+
+![Legacy and modern CardDemo](docs/architecture/diagrams/system-context.svg)
+
+Quick start (needs Java 21, Maven, Node 20+ and Docker; no AWS account or real credentials):
+
+```sh
+cd modern
+mvn -B verify                         # build and run the Java unit tests
+docker compose up --build -d          # PostgreSQL, LocalStack SQS and the app on http://localhost:8080
+cd frontend && npm ci && npm test && npm run build   # SPA tests and production build
+```
+
+The Compose ports listen on all network interfaces and the database is seeded with demo users, so run it only on a trusted machine.
+
+See [`modern/frontend/README.md`](modern/frontend/README.md) for running the SPA in development and [`modern/deploy/README.md`](modern/deploy/README.md) for the AWS deployment. The original migration plan is in [`docs/MIGRATION_PLAN_JAVA21.md`](docs/MIGRATION_PLAN_JAVA21.md); the final integration report is [`modern/docs/PHASE5_REPORT.md`](modern/docs/PHASE5_REPORT.md).
 
 ## Technologies
 
@@ -124,7 +154,7 @@ CardDemo includes several optional modules that extend the base functionality:
    - Ensure proper transfer modes (binary/text) as appropriate
 
 4. **Upload Sample Data**
-   - Transfer the sample data from the `main/-/data/EBCDIC/` folder to the mainframe
+   - Transfer the sample data from the `app/data/EBCDIC/` folder to the mainframe
    - Use binary transfer mode to preserve data integrity
    - Create the following datasets:
 
@@ -356,7 +386,7 @@ For questions, issues, or improvement requests, please raise an issue in the rep
 
 ## Roadmap
 
-The following features are planned for upcoming releases:
+The following features are planned for upcoming releases of the COBOL application (from upstream). In this repository, web-service access to the transactions is already provided by the Java 21 system's REST API; see [Java 21 Modernization](#java-21-modernization-modern).
 
 1. **Additional Database Syntax Usage Scenarios**
    - DB2 Rewards: Calculate rewards for transactions based on transaction types, categories, and rules
@@ -394,5 +424,5 @@ The CardDemo application has been enhanced with optional features that extend it
 
 These optional features make CardDemo an even more useful resource for customers looking to modernize their mainframe applications. With modules for DB2, MQ, IMS DB, JCL utilities, and more data formats now available, customers can leverage CardDemo to test a wider array of mainframe migration, refactoring, replatforming, and augmentation scenarios.
 
-Last updated: April 2025
+The COBOL application content above was last updated upstream in April 2025. This repository adds the Java 21 system in `modern/`; see [docs/architecture/README.md](docs/architecture/README.md).
 
