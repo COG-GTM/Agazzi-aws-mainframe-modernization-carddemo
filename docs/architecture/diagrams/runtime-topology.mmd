@@ -4,7 +4,7 @@ flowchart LR
   subgraph appbox["carddemo-app (one JAR: web mode or batch mode)"]
     direction TB
     web["Spring MVC controllers<br/>/api/v1/screens/*<br/>/api/v1/jobs/{executionId}<br/>/api/v1/ext/mqinquiry"]
-    sched["Scheduler triggers<br/>daily / weekly / monthly cron<br/>(off unless scheduler.enabled)"]
+    sched["Scheduler triggers<br/>daily / weekly / monthly cron<br/>(off unless carddemo.orchestration.<br/>scheduler.enabled=true)"]
     jobs["Spring Batch jobs"]
     msg["MessageChannelPort"]
     web -->|"report request"| jobs
