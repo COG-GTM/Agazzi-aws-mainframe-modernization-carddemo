@@ -139,7 +139,7 @@ docker pull mirror.gcr.io/library/eclipse-temurin:21-jre
 docker tag mirror.gcr.io/library/eclipse-temurin:21-jre eclipse-temurin:21-jre
 ```
 
-Stesso procedimento per `21-jdk`. Per Maven c'è `MAVEN_MIRROR_URL=...` come build arg.
+Stesso procedimento per `21-jdk`, poi `docker compose up -d --build` **senza** `--pull` (che riscaricherebbe da Docker Hub ignorando i tag locali; il `docker pull` dal mirror aggiorna già l'immagine base). Per Maven c'è `MAVEN_MIRROR_URL=...` come build arg.
 
 Utenti demo del seed V2 (solo profilo `local`/`it`; nel profilo `aws` sono rifiutati, PE-006). Le password sono quelle pubbliche del campione CardDemo, non segreti:
 
