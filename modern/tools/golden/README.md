@@ -1,7 +1,8 @@
 # Golden harness (plan §0.5 / §11)
 
 `run-cobol.sh <JOB> [--verify]` compiles the **original** COBOL from `app/cbl` with
-GnuCOBOL 3.x (`-std=ibm`), loads the sample data from `app/data/ASCII` into BDB
+GnuCOBOL **3.1.2** (`-std=ibm`; the committed goldens were generated with it and 3.2 changes the
+POSTTRAN output, so CI runs on `ubuntu-24.04`), loads the sample data from `app/data/ASCII` into BDB
 indexed files (KSDS emulation), runs the JCL steps described in
 `carddemo-parity/src/test/resources/golden/batch/<JOB>/job.yaml` and writes every
 output dataset into `<JOB>/expected/`. `--verify` re-runs and fails on any byte
