@@ -21,7 +21,7 @@ con **Spring Boot 4**. Sono soppresse, versione esatta, in `dependency-check-sup
 | 47888 | Framework | RSocket | non presente |
 | 47883, 47887 | Framework | `UrlHandlerFilter`, `UrlFileNameViewController` | non usati |
 | 47886, 59283 | Framework | SpEL valutato da input utente | nessun `ExpressionParser` |
-| 59282 | Framework | data binding di property path utente | tutti i controller usano `@RequestBody` JSON |
+| 59282 | Framework | data binding di property path utente | i controller ricevono `@RequestBody` JSON o parametri scalari (`@PathVariable`), mai binding di oggetti da form/query |
 | 59281, 59280, 59314 | Framework | `EscapedErrors`, FreeMarker, `ContentDisposition` | non usati |
 | 59270, 41707, 47841, 47842 | Security | LDAP embedded, DPoP, WebAuthn, `AesBytesEncryptor` | non usati |
 | 59276 | Security | confronti non a tempo costante | **rischio accettato** (attacco di timing remoto) |

@@ -19,7 +19,7 @@
   </suppress>
   <!-- ===== 2. Not affected, fixed only in Spring Boot 4 (expires) ===== -->
   <suppress until="2027-06-30Z">
-    <notes>Spring Framework 6.2.19 (spring-* artifacts share the NVD CPE). No 6.2.x fix. Not used by CardDemo: XsltView (47884), SSE / view fragments / functional endpoints (47890, 59313), WebFlux (47885, 47889, 47891, 47892, 47893), RSocket (47888), UrlHandlerFilter (47883), UrlFileNameViewController (47887), user-supplied SpEL (47886, 59283), form/query data binding - all controllers take @RequestBody JSON (59282), EscapedErrors (59281), FreeMarker (59280), ContentDisposition (59314).</notes>
+    <notes>Spring Framework 6.2.19 (spring-* artifacts share the NVD CPE). No 6.2.x fix. Not used by CardDemo: XsltView (47884), SSE / view fragments / functional endpoints (47890, 59313), WebFlux (47885, 47889, 47891, 47892, 47893), RSocket (47888), UrlHandlerFilter (47883), UrlFileNameViewController (47887), user-supplied SpEL (47886, 59283), binding of user-supplied property paths to objects - controllers take @RequestBody JSON or scalar @PathVariable/@RequestParam only (59282), EscapedErrors (59281), FreeMarker (59280), ContentDisposition (59314).</notes>
     <packageUrl regex="true">^pkg:maven/org\.springframework/[^/@]+@6\.2\.19$</packageUrl>
     <cve>CVE-2026-47883</cve>
     <cve>CVE-2026-47884</cve>
