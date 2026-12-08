@@ -39,7 +39,7 @@ alla checklist [ASVS-L2.md](ASVS-L2.md) e alle correzioni COBOL in [cobol-authz-
 | T8 | R | Operazioni admin/aggiornamenti senza traccia | CICS SMF non migrato | Audit strutturato `carddemo.audit` (sign-on, deny, ACCESS per ADMIN/UPDATE/READ/JOB) JSON su CloudWatch, retention ≥ 1 anno | ✅ (5C) | 5C |
 | T9 | T | Log injection / log forging via userid | — | `AuditLog` sanitizza CR/LF e caratteri di controllo, lunghezza limitata | ✅ (5C) | 5C |
 | T10 | I | Segreti nel repo o nell'immagine | — | gitleaks su tutta la history, Trivy secret scanner, Secrets Manager / env ECS | ✅ (5C) | 5C |
-| T11 | E/D | CVE nelle dipendenze (Tomcat, Spring, Netty, Jackson, pgjdbc) | — | Dependency-Check CVSS ≥ 7 + Trivy in CI; baseline a scadenza | ⚠️ baseline aperta, vedi [dependency-baseline.md](dependency-baseline.md) | Fase 0 / 5A |
+| T11 | E/D | CVE nelle dipendenze (Tomcat, Spring, Netty, Jackson, pgjdbc) | — | Dependency-Check CVSS ≥ 7 + Trivy in CI; Spring Boot 3.5.16 | ⚠️ CVE fix solo in Boot 4 (scadenza 2027-06-30), vedi [dependency-baseline.md](dependency-baseline.md) | Fase 0 / 5A |
 | T12 | D | DoS su sign-on, export/report pesanti (`CORPT00`, `TRANREPT`), body JSON grandi | — | Limiti dimensione richiesta, timeout, job asincroni con 202 + polling `/api/v1/jobs/{id}`, WAF sull'ALB | ⏳ | 5A/5B + 4B |
 | T13 | I | Errori verbosi (stack trace, messaggi SQL) | ABEND COBOL | `server.error.include-*=never`, whitelabel off, `ErrorResponse` del contratto | ✅ (5C) | 5C |
 | T14 | S | Downgrade a HTTP / cookie in chiaro | — | HSTS 1 anno + includeSubDomains, cookie `Secure`, redirect 80→443 sull'ALB, TLS 1.2+ AEAD nel profilo `tls` | ✅ (5C, ALB ⏳ 5A) | 5C + 5A |
@@ -49,4 +49,4 @@ alla checklist [ASVS-L2.md](ASVS-L2.md) e alle correzioni COBOL in [cobol-authz-
 ## Rischi residui accettati (da ratificare)
 
 - Compatibilità password legacy in chiaro (PE-001) finché 1B non migra a BCrypt: solo profili `local`/`test`.
-- Baseline CVE con scadenza 2026-11-30 (T11).
+- CVE Spring corrette solo in Spring Boot 4, scadenza 2027-06-30 (T11).

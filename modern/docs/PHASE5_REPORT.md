@@ -127,7 +127,7 @@ Correzioni fatte per arrivare al GO:
 
 ```bash
 cd modern
-docker compose up -d --build          # postgres 16 + localstack (SQS) + app su :8080 (profilo local, seed V2)
+docker compose build --pull app && docker compose up -d   # --pull: base image eclipse-temurin:21-jre aggiornata; postgres 16 + localstack (SQS) + app su :8080 (profilo local, seed V2)
 curl -s localhost:8080/actuator/health # {"status":"UP",...}
 cd frontend && npm ci && CARDDEMO_API=http://localhost:8080 npm run dev   # SPA su http://localhost:5173
 ```
@@ -139,7 +139,7 @@ docker pull mirror.gcr.io/library/eclipse-temurin:21-jre
 docker tag mirror.gcr.io/library/eclipse-temurin:21-jre eclipse-temurin:21-jre
 ```
 
-Stesso procedimento per `21-jdk`. Per Maven c'è `MAVEN_MIRROR_URL=...` come build arg.
+Stesso procedimento per `21-jdk`, poi `docker compose up -d --build` **senza** `--pull` (che riscaricherebbe da Docker Hub ignorando i tag locali; il `docker pull` dal mirror aggiorna già l'immagine base). Per Maven c'è `MAVEN_MIRROR_URL=...` come build arg.
 
 Utenti demo del seed V2 (solo profilo `local`/`it`; nel profilo `aws` sono rifiutati, PE-006). Le password sono quelle pubbliche del campione CardDemo, non segreti:
 
@@ -164,7 +164,7 @@ Il seed contiene i 50 account e le 50 carte del campione ASCII, ad esempio accou
 ## 9. Prima di un cutover reale
 
 1. Validare `ROLLBACK.jcl` (5D) su z/OS reale: IDCAMS REPRO, ordine DELETE/DEFINE, AIX BLDINDEX. Qui è stato verificato solo il wrapper Java (`relational-to-vsam.sh`, selftest).
-2. Aggiornare Spring Boot (oggi 3.3.5) all'ultima patch 3.x supportata **prima del 2026-11-30**, scadenza delle soppressioni in `security/dependency-check-suppressions.xml`. Poi rieseguire `modern-security` e tutta la parità.
+2. ~~Aggiornare Spring Boot 3.3.5 all'ultima patch 3.x~~: fatto (3.5.16, Fase 0). Restano le CVE corrette solo in Spring Boot 4, soppresse fino al 2027-06-30: vedi [dependency-baseline.md](security/dependency-baseline.md).
 3. Rieseguire perf online e batch su un ambiente `dryrun` con dimensionamento prod (RDS, ECS task) e dati ×1000 da unload reale.
 4. Decidere PE-007/008/010/011 e la sorgente canonica EBCDIC.
 5. Fare almeno un ciclo `parallel` (runbook T-7) con riconciliazione giornaliera, e la prova generale di rollback.

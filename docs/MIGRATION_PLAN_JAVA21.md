@@ -195,7 +195,7 @@ Determina chi possiede quale contratto. Un cambio a un copybook "condiviso" pass
 |---|---|---|
 | Linguaggio | **Java 21 LTS** (Temurin) | record, sealed interface, pattern matching `switch`, virtual thread |
 | Build | **Maven multi-modulo** + Maven Wrapper | stesse convenzioni già usate su questo repo (`modern/`, `com.carddemo.<dominio>`) |
-| Framework | Spring Boot 3.3.x, Spring Batch 5, Spring Security 6, Spring Data JPA, springdoc-openapi | |
+| Framework | Spring Boot 3.5.x (3.3.x fino a Fase 0), Spring Batch 5, Spring Security 6, Spring Data JPA, springdoc-openapi | |
 | DB | PostgreSQL 16 + Flyway | target AWS RDS/Aurora PostgreSQL |
 | Messaging | **Amazon SQS** (default) dietro una porta `MessageChannelPort`; Kafka come adapter alternativo | scenario AWS; request/reply con correlation id negli attributi del messaggio |
 | Sicurezza | Spring Security: form/JWT per gli utenti USRSEC (BCrypt), OAuth2 Resource Server (Cognito/Keycloak) per le chiamate service-to-service | sostituisce RACF + USRSEC |

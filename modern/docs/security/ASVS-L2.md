@@ -118,7 +118,7 @@ Legenda stato: ✅ implementato e testato oggi su `migration/phase-5` · 🟡 pa
 
 | ID | Requisito | Stato | Owner | Implementazione / verifica |
 |---|---|---|---|---|
-| 10.3.2 / 14.2.1 | Componenti senza vulnerabilità note | ⚠️ | Fase 0 / 5A | Dependency-Check (CVSS ≥ 7) + Trivy in `modern-security.yml`. Baseline di CVE reali con scadenza 2026-11-30: [dependency-baseline.md](dependency-baseline.md). Richiede upgrade Spring Boot nel POM padre. |
+| 10.3.2 / 14.2.1 | Componenti senza vulnerabilità note | ⚠️ | Fase 0 / 5A | Dependency-Check (CVSS ≥ 7) + Trivy in `modern-security.yml`. Spring Boot 3.5.16; restano CVE Spring corrette solo in Boot 4 (funzioni non usate, più CVE-2026-59276 a rischio accettato; scadenza 2027-06-30): [dependency-baseline.md](dependency-baseline.md). Richiede upgrade a Spring Boot 4. |
 | 14.1.x | Build ripetibile e sicura | ✅ | Fase 0 / 5C | Maven wrapper, immagine non-root, CodeQL, gitleaks, Trivy. |
 | 14.3.2 | No debug in produzione | ✅ | 5C | Stack trace disattivati, actuator ridotto in `aws`. |
 | 14.4.1–14.4.7 | Header di sicurezza | ✅ | 5C | `SecurityHeadersFilter`: CSP, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP/CORP, HSTS su TLS. |
