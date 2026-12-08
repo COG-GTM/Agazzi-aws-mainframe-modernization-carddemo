@@ -48,7 +48,7 @@ recente della stessa linea, perché quella del BOM ha ancora CVE note:
 | `log4j-api` | 2.23.1 | 2.24.3 | **2.25.6** | `log4j2.version` |
 | `spring-cloud-aws` | 3.2.1 | — | 3.4.2 | `spring-cloud-aws.version` |
 | AWS SDK v2 | 2.28.29 | — | 2.60.0 | `awssdk.version` |
-| `pebble` (Go, immagine base) | 1.27.1 | — | rebuild `eclipse-temurin:21-jre` | Dockerfile |
+| `pebble` (Go, immagine base) | 1.27.1 | — | rebuild con `--pull` di `eclipse-temurin:21-jre` | Dockerfile |
 
 Quando un nuovo Boot 3.5.x porta una versione ≥ di quelle fissate, rimuovere l'override corrispondente.
 

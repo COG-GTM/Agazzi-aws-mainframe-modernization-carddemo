@@ -127,7 +127,7 @@ Correzioni fatte per arrivare al GO:
 
 ```bash
 cd modern
-docker compose up -d --build          # postgres 16 + localstack (SQS) + app su :8080 (profilo local, seed V2)
+docker compose build --pull app && docker compose up -d   # --pull: base image eclipse-temurin:21-jre aggiornata; postgres 16 + localstack (SQS) + app su :8080 (profilo local, seed V2)
 curl -s localhost:8080/actuator/health # {"status":"UP",...}
 cd frontend && npm ci && CARDDEMO_API=http://localhost:8080 npm run dev   # SPA su http://localhost:5173
 ```
