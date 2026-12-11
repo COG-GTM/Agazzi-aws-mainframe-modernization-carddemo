@@ -17,7 +17,7 @@ Fase: Fase 3 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-12 file, 2850 LOC totali (da `modern/ownership.yaml`):
+12 file, 2854 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` 
 | `app/bms/COSGN00.bms` | 210 | — | — | — |
 | `app/cbl/COADM01C.cbl` | 189 | online | COADM01, COADM02Y, COCOM01Y, COTTL01Y, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-ADMIN-OPT-PGMNAME(WS-OPTION, CDEMO-TO-PROGRAM |
 | `app/cbl/COMEN01C.cbl` | 213 | online | COCOM01Y, COMEN01, COMEN02Y, COTTL01Y, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-MENU-OPT-PGMNAME(WS-OPTION, CDEMO-TO-PROGRAM |
-| `app/cbl/COSGN00C.cbl` | 244 | online | COCOM01Y, COSGN00, COTTL01Y, CSDAT01Y, CSMSG01Y, CSPWH01Y, CSUSR01Y, CSUSR02Y, DFHAID, DFHBMSCA | COADM01C, COMEN01C, CSUTLPWH |
+| `app/cbl/COSGN00C.cbl` | 248 | online | COCOM01Y, COSGN00, COTTL01Y, CSDAT01Y, CSMSG01Y, CSPWH01Y, CSUSR01Y, CSUSR02Y, DFHAID, DFHBMSCA | COADM01C, COMEN01C, CSUTLPWH |
 | `app/cpy-bms/COADM01.CPY` | 260 | — | — | — |
 | `app/cpy-bms/COMEN01.CPY` | 260 | — | — | — |
 | `app/cpy-bms/COSGN00.CPY` | 152 | — | — | — |

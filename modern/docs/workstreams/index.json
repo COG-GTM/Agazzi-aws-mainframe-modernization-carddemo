@@ -112,7 +112,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/b4-datalifecycle.md",
       "legacy_files": 26,
-      "legacy_loc": 3603
+      "legacy_loc": 3611
     },
     {
       "id": "b5-orchestration",
@@ -148,7 +148,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/o1-auth.md",
       "legacy_files": 12,
-      "legacy_loc": 2850
+      "legacy_loc": 2854
     },
     {
       "id": "o2-account",
@@ -212,7 +212,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/o5-useradmin.md",
       "legacy_files": 12,
-      "legacy_loc": 4107
+      "legacy_loc": 4121
     },
     {
       "id": "o6-frontend",

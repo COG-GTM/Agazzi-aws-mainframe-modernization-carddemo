@@ -13,7 +13,7 @@ Fase: Fase 2 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-26 file, 3603 LOC totali (da `modern/ownership.yaml`):
+26 file, 3611 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` 
 | `app/cbl/CBCUS01C.cbl` | 130 | batch | CVCUS01Y | CEE3ABD |
 | `app/cbl/CBEXPORT.cbl` | 396 | batch | CVACT01Y, CVACT02Y, CVACT03Y, CVCUS01Y, CVEXPORT, CVTRA05Y | CEE3ABD |
 | `app/cbl/CBIMPORT.cbl` | 337 | batch | CVACT01Y, CVACT02Y, CVACT03Y, CVCUS01Y, CVEXPORT, CVTRA05Y | CEE3ABD |
-| `app/cbl/CBUSR01C.cbl` | 112 | batch | CSPWH01Y, CSUSR01Y, CSUSR02Y | CEE3ABD, CSUTLPWH |
+| `app/cbl/CBUSR01C.cbl` | 120 | batch | CSPWH01Y, CSUSR01Y, CSUSR02Y | CEE3ABD, CSUTLPWH |
 | `app/jcl/ACCTFILE.jcl` | 65 | — | — | — |
 | `app/jcl/CARDFILE.jcl` | 128 | — | — | — |
 | `app/jcl/CBEXPORT.jcl` | 72 | — | — | — |

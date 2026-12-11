@@ -13071,7 +13071,7 @@
       ],
       "kind": "batch",
       "link": [],
-      "loc": 112,
+      "loc": 120,
       "name": "CBUSR01C",
       "path": "app/cbl/CBUSR01C.cbl",
       "xctl": []
@@ -13486,7 +13486,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 244,
+      "loc": 248,
       "name": "COSGN00C",
       "path": "app/cbl/COSGN00C.cbl",
       "xctl": [
@@ -13687,6 +13687,7 @@
         "RETURN": 1,
         "REWRITE": 2,
         "SEND MAP": 1,
+        "UNLOCK": 1,
         "WRITE": 1,
         "XCTL": 1
       },
@@ -13704,7 +13705,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 376,
+      "loc": 383,
       "name": "COUSR02C",
       "path": "app/cbl/COUSR02C.cbl",
       "xctl": [
@@ -13723,6 +13724,7 @@
         "RECEIVE MAP": 1,
         "RETURN": 1,
         "SEND MAP": 1,
+        "UNLOCK": 1,
         "XCTL": 1
       },
       "copybooks": [
@@ -13737,7 +13739,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 259,
+      "loc": 264,
       "name": "COUSR03C",
       "path": "app/cbl/COUSR03C.cbl",
       "xctl": [
@@ -14271,7 +14273,7 @@
   "totals": {
     "batch": 15,
     "bms_mapsets": 21,
-    "cobol_loc": 24028,
+    "cobol_loc": 24052,
     "copybooks": 67,
     "jcl": 46,
     "online": 25,
