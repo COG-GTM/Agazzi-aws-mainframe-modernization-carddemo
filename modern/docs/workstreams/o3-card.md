@@ -13,16 +13,16 @@ Fase: Fase 3 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-9 file, 5606 LOC totali (da `modern/ownership.yaml`):
+9 file, 5617 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
 | `app/bms/COCRDLI.bms` | 344 | — | — | — |
 | `app/bms/COCRDSL.bms` | 157 | — | — | — |
 | `app/bms/COCRDUP.bms` | 172 | — | — | — |
-| `app/cbl/COCRDLIC.cbl` | 1103 | online | COCOM01Y, COCRDLI, COTTL01Y, CSDAT01Y, CSMSG01Y, CSOWNPDY, CSOWNWSY, CSSTRPFY, CSUSR01Y, CVACT02Y, CVCRD01Y, DFHAID, DFHBMSCA | CCARD-NEXT-PROG, COCRDSLC, COCRDUPC, COMEN01C |
+| `app/cbl/COCRDLIC.cbl` | 1108 | online | COCOM01Y, COCRDLI, COTTL01Y, CSDAT01Y, CSMSG01Y, CSOWNPDY, CSOWNWSY, CSSTRPFY, CSUSR01Y, CVACT02Y, CVCRD01Y, DFHAID, DFHBMSCA | CCARD-NEXT-PROG, COCRDSLC, COCRDUPC, COMEN01C |
 | `app/cbl/COCRDSLC.cbl` | 642 | online | COCOM01Y, COCRDSL, COTTL01Y, CSDAT01Y, CSMSG01Y, CSMSG02Y, CSSTRPFY, CSUSR01Y, CVACT02Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COMEN01C |
-| `app/cbl/COCRDUPC.cbl` | 1218 | online | COCOM01Y, COCRDUP, COTTL01Y, CSDAT01Y, CSMSG01Y, CSMSG02Y, CSOWNPDY, CSOWNWSY, CSSTRPFY, CSUSR01Y, CVACT02Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COCRDSLC, COMEN01C |
+| `app/cbl/COCRDUPC.cbl` | 1224 | online | COCOM01Y, COCRDUP, COTTL01Y, CSDAT01Y, CSMSG01Y, CSMSG02Y, CSOWNPDY, CSOWNWSY, CSSTRPFY, CSUSR01Y, CVACT02Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COCRDSLC, COMEN01C |
 | `app/cpy-bms/COCRDLI.CPY` | 560 | — | — | — |
 | `app/cpy-bms/COCRDSL.CPY` | 200 | — | — | — |
 | `app/cpy-bms/COCRDUP.CPY` | 224 | — | — | — |

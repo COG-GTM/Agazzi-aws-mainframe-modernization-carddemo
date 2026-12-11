@@ -43,6 +43,8 @@
       * General CICS related                                                    
       ******************************************************************        
                                                                                 
+         05 WS-SAVE-USER-ID                       PIC X(08).
+         05 WS-SAVE-USER-TYPE                     PIC X(01).
          05 WS-CICS-PROCESSNG-VARS.                                             
             07 WS-RESP-CD                          PIC S9(09) COMP              
                                                    VALUE ZEROS.                 
@@ -461,11 +463,14 @@
                WHEN CDEMO-PGM-REENTER AND                                       
                     CDEMO-FROM-PROGRAM NOT EQUAL LIT-THISPGM                    
                                                                                 
+                    MOVE CDEMO-USER-ID       TO WS-SAVE-USER-ID
+                    MOVE CDEMO-USER-TYPE     TO WS-SAVE-USER-TYPE
                     INITIALIZE CARDDEMO-COMMAREA                                
                                WS-THIS-PROGCOMMAREA                             
                     MOVE LIT-THISTRANID      TO CDEMO-FROM-TRANID               
                     MOVE LIT-THISPGM         TO CDEMO-FROM-PROGRAM              
-                    SET CDEMO-USRTYP-USER    TO TRUE                            
+                    MOVE WS-SAVE-USER-ID     TO CDEMO-USER-ID
+                    MOVE WS-SAVE-USER-TYPE   TO CDEMO-USER-TYPE
                     SET CDEMO-PGM-ENTER      TO TRUE                            
                     MOVE LIT-THISMAP         TO CDEMO-LAST-MAP                  
                     MOVE LIT-THISMAPSET      TO CDEMO-LAST-MAPSET               

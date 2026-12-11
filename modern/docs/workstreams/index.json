@@ -180,7 +180,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/o3-card.md",
       "legacy_files": 9,
-      "legacy_loc": 5606
+      "legacy_loc": 5617
     },
     {
       "id": "o4-transaction",
