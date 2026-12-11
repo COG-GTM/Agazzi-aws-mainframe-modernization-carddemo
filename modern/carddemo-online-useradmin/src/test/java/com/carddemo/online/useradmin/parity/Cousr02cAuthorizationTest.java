@@ -115,7 +115,14 @@ class Cousr02cAuthorizationTest {
     assertThat(out)
         .as("CU02 output")
         .noneMatch(l -> l.startsWith("READ|") || l.startsWith("REWRITE|") || l.startsWith("SEND|"))
-        .containsExactly("XCTL|COMEN01C");
+        .singleElement()
+        .satisfies(
+            l -> {
+              String[] xctl = l.split("\\|", -1);
+              assertThat(xctl[1]).isEqualTo("COMEN01C");
+              assertThat(xctl[2]).as("COMMAREA passed to COMEN01C").startsWith("CU02COUSR02C");
+              assertThat(xctl[2].substring(24, 32)).isEqualTo("USER0001");
+            });
   }
 
   private static List<String> cu02(String commarea, String aid, Map<String, String> map)

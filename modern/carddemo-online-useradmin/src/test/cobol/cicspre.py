@@ -6,7 +6,7 @@ usage: cicspre.py IN.cbl OUT.cbl MAP-FIELD...
 * EIB (EIBCALEN, EIBAID) and the LINKAGE DFHCOMMAREA move into WORKING-STORAGE; a prologue loads
   CARDDEMO-COMMAREA from $CICS_COMMAREA and EIBAID from $CICS_EIBAID.
 * EXEC CICS READ / REWRITE become calls to cicsstub.c; SEND, XCTL and RETURN become DISPLAY lines
-  (SEND|<WS-MESSAGE>, XCTL|<program>, RETURN|) and XCTL / RETURN end the run.
+  (SEND|<WS-MESSAGE>, XCTL|<program>[|<commarea>], RETURN|) and XCTL / RETURN end the run.
 * EXEC CICS RECEIVE fills each MAP-FIELD of the INTO map from $MAP_<field>.
 * DFHRESP(name) becomes the numeric CICS response code.
 """
@@ -46,7 +46,9 @@ def translate(text, map_fields):
     elif cmd == 'SEND':
         out += ["DISPLAY 'SEND|' WS-MESSAGE", 'MOVE 0 TO RETURN-CODE']
     elif cmd == 'XCTL':
-        out += ["DISPLAY 'XCTL|' " + arg(text, 'PROGRAM'), 'GOBACK']
+        commarea = arg(text, 'COMMAREA')
+        shown = " '|' " + commarea if commarea else ''
+        out += ["DISPLAY 'XCTL|' " + arg(text, 'PROGRAM') + shown, 'GOBACK']
     elif cmd == 'RETURN':
         out += ["DISPLAY 'RETURN|'", 'GOBACK']
     else:
