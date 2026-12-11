@@ -306,20 +306,26 @@
        DELETE-USER-SEC-FILE.
 
            EXEC CICS DELETE
-                DATASET   (WS-USRSEC-FILE)
+                DATASET   (WS-USRPWD-FILE)
+                RIDFLD    (SEC-USR-ID)
+                KEYLENGTH (LENGTH OF SEC-USR-ID)
                 RESP      (WS-RESP-CD)
                 RESP2     (WS-REAS-CD)
            END-EXEC.
 
+           IF WS-RESP-CD = DFHRESP(NORMAL) OR DFHRESP(NOTFND)
+               EXEC CICS DELETE
+                    DATASET   (WS-USRSEC-FILE)
+                    RESP      (WS-RESP-CD)
+                    RESP2     (WS-REAS-CD)
+               END-EXEC
+           ELSE
+               EXEC CICS UNLOCK DATASET(WS-USRSEC-FILE) END-EXEC
+               MOVE DFHRESP(ERROR) TO WS-RESP-CD
+           END-IF
+
            EVALUATE WS-RESP-CD
                WHEN DFHRESP(NORMAL)
-                   EXEC CICS DELETE
-                        DATASET   (WS-USRPWD-FILE)
-                        RIDFLD    (SEC-USR-ID)
-                        KEYLENGTH (LENGTH OF SEC-USR-ID)
-                        RESP      (WS-RESP-CD)
-                        RESP2     (WS-REAS-CD)
-                   END-EXEC
                    PERFORM INITIALIZE-ALL-FIELDS
                    MOVE SPACES             TO WS-MESSAGE
                    MOVE DFHGREEN           TO ERRMSGC  OF COUSR3AO
