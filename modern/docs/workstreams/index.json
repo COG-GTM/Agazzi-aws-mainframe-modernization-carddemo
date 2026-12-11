@@ -212,7 +212,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/o5-useradmin.md",
       "legacy_files": 12,
-      "legacy_loc": 3924
+      "legacy_loc": 3928
     },
     {
       "id": "o6-frontend",
