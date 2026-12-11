@@ -50,7 +50,8 @@ jobs:
             modern/**/target/surefire-reports/**
 
   parity:
-    runs-on: ubuntu-latest
+    # Golden masters were recorded with GnuCOBOL 3.1.2 (ubuntu-24.04); 3.2 on newer images diverges on POSTTRAN.
+    runs-on: ubuntu-24.04
     env:
       CARDDEMO_REQUIRE_COBOL: "true"
     steps:
