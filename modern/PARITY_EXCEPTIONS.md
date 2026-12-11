@@ -19,7 +19,7 @@ Un workstream che introduce una differenza la aggiunge come `proposed` nella pro
 |----|---------------|-------|-------|------|--------|-------------|-------|
 | PE-001 | COSGN00C | SEC-USR-PWD | password in chiaro in USRSEC (PIC X(08)) | hash BCrypt in `app_user.password_hash` | sicurezza (piano §3.1, Spring Security 6) | leader migrazione (Fase 5A) | approved |
 | PE-002 | COUSR01C | AUTHZ-USER-ADD | qualsiasi utente può aggiungere utenti, qualsiasi `SEC-USR-TYPE` | solo ADMIN, tipo ∈ {A,U} | sicurezza 5C (ASVS V4, #53) | leader migrazione (Fase 5A) | approved |
-| PE-003 | COUSR02C | AUTHZ-USER-UPD | nessun controllo admin; password vuota sovrascrive | solo ADMIN; password vuota mantiene l'hash | sicurezza 5C (#53) | leader migrazione (Fase 5A) | approved |
+| PE-003 | COUSR02C | AUTHZ-USER-UPD | solo ADMIN secondo `CDEMO-USRTYP-ADMIN` della commarea; password vuota sovrascrive | solo ADMIN; password vuota mantiene l'hash | sicurezza 5C (#53) | leader migrazione (Fase 5A) | approved |
 | PE-004 | COUSR03C | AUTHZ-USER-DEL | nessun controllo admin; l'ultimo admin è cancellabile | solo ADMIN; ultimo admin protetto | sicurezza 5C (#53) | leader migrazione (Fase 5A) | approved |
 | PE-005 | COADM01C | AUTHZ-ADMIN-MENU | si fida di `CDEMO-USRTYP-ADMIN` nella COMMAREA | ruolo dalla sessione server | sicurezza 5C (#53) | leader migrazione (Fase 5A) | approved |
 | PE-006 | COSGN00C | AUTHZ-DEFAULT-CREDS | `ADMIN001/PASSWORD` utilizzabile | nel profilo `aws` password note/di default rifiutate, nessun seed, ≥12 caratteri per le nuove | sicurezza 5C (#53); in `local`/`it` il seed demo resta | leader migrazione (Fase 5A) | approved |
