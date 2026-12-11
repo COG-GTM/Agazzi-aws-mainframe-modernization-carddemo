@@ -282,14 +282,18 @@
                        WHEN PWH-RC-MISMATCH
                            ADD 1 TO SEC-PWD-FAIL-CNT
                            PERFORM REWRITE-USER-PWD-FILE
-                           IF SEC-PWD-FAIL-CNT >= WS-MAX-SIGNON-FAILS
+                           EVALUATE TRUE
+                             WHEN WS-RESP-CD NOT = 0
+                               PERFORM SIGNON-VERIFY-ERROR
+                             WHEN SEC-PWD-FAIL-CNT
+                                      >= WS-MAX-SIGNON-FAILS
                                PERFORM SIGNON-USER-LOCKED
-                           ELSE
+                             WHEN OTHER
                                MOVE 'Wrong Password. Try again ...' TO
                                                           WS-MESSAGE
                                MOVE -1       TO PASSWDL OF COSGN0AI
                                PERFORM SEND-SIGNON-SCREEN
-                           END-IF
+                           END-EVALUATE
                        WHEN OTHER
                            EXEC CICS UNLOCK DATASET(WS-USRPWD-FILE)
                            END-EXEC
