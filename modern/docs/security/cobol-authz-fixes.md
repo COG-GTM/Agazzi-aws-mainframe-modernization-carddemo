@@ -3,7 +3,7 @@
 Fonte: i branch `devin/*-authz`, `*-idor`, `*-admin-authz`, `*-usrsec-seed-creds` del repo, analizzati con
 `git log origin/main..<branch>` e `git diff origin/main...<branch>`. Nessuno è mergiato in `main`, quindi la
 **baseline di parità** (golden GnuCOBOL) contiene ancora il comportamento vulnerabile. Il Java implementa
-il comportamento corretto: ogni divergenza è una parity exception da registrare (proposte `PE-002…PE-013`
+il comportamento corretto (eccezione: il controllo admin di COUSR02C è ora in `main`, voce 2): ogni divergenza è una parity exception da registrare (proposte `PE-002…PE-013`
 nella descrizione della PR; `modern/PARITY_EXCEPTIONS.md` non viene modificato da 5C).
 
 Principio comune a tutti i fix: **il COBOL si fidava della commarea** (`CDEMO-USER-ID`, `CDEMO-USER-TYPE`

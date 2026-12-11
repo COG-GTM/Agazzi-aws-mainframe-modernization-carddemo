@@ -13549,7 +13549,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 303,
+      "loc": 307,
       "name": "COUSR02C",
       "path": "app/cbl/COUSR02C.cbl",
       "xctl": [
@@ -14098,7 +14098,7 @@
   "totals": {
     "batch": 14,
     "bms_mapsets": 21,
-    "cobol_loc": 23550,
+    "cobol_loc": 23554,
     "copybooks": 65,
     "jcl": 46,
     "online": 25,
