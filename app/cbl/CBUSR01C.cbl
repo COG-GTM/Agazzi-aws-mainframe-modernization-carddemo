@@ -96,7 +96,15 @@
            END-PERFORM
 
            CLOSE USRSEC-FILE
-                 USRPWD-FILE
+           IF USRSEC-STATUS NOT = '00'
+               DISPLAY 'ERROR CLOSING USRSEC: ' USRSEC-STATUS
+               PERFORM 9999-ABEND-PROGRAM
+           END-IF
+           CLOSE USRPWD-FILE
+           IF USRPWD-STATUS NOT = '00'
+               DISPLAY 'ERROR CLOSING USRPWD: ' USRPWD-STATUS
+               PERFORM 9999-ABEND-PROGRAM
+           END-IF
 
            DISPLAY 'USERS CONVERTED : ' WS-CONVERTED
            DISPLAY 'USERS SKIPPED   : ' WS-SKIPPED
