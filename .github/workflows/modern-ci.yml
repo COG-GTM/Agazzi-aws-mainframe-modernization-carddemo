@@ -50,7 +50,9 @@ jobs:
             modern/**/target/surefire-reports/**
 
   parity:
-    runs-on: ubuntu-latest
+    # Goldens were generated with GnuCOBOL 3.1.2 (Ubuntu 24.04); ubuntu-latest (26.04) ships 3.2,
+    # whose POSTTRAN output differs from the committed goldens.
+    runs-on: ubuntu-24.04
     env:
       CARDDEMO_REQUIRE_COBOL: "true"
     steps:
