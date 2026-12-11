@@ -1434,6 +1434,12 @@
                                                                                 
                                                                                 
        9200-WRITE-PROCESSING.                                                   
+           IF CC-ACCT-ID IS NOT NUMERIC
+           OR CC-ACCT-ID-N EQUAL ZEROES
+              SET INPUT-ERROR            TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9200-WRITE-PROCESSING-EXIT
+           END-IF
            MOVE CC-ACCT-ID           TO OWN-CHK-ACCT-ID-X
            MOVE CC-CARD-NUM          TO OWN-CHK-CARD-NUM
            PERFORM 9900-CHECK-OWNERSHIP
