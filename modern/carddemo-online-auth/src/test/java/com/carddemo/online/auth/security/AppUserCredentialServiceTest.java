@@ -67,6 +67,9 @@ class AppUserCredentialServiceTest {
     assertThat(service.authenticate("USER0004", "").outcome()).isEqualTo(Outcome.WRONG_PASSWORD);
     assertThat(service.authenticate("USER0004", "        ").outcome())
         .isEqualTo(Outcome.WRONG_PASSWORD);
+    // a hash of an empty password (e.g. a blank marker bcrypt-ed at cutover) never signs on
+    users.get("USER0004").setSecUsrPwd(service.encode(""));
+    assertThat(service.authenticate("USER0004", "").outcome()).isEqualTo(Outcome.WRONG_PASSWORD);
   }
 
   @Test
