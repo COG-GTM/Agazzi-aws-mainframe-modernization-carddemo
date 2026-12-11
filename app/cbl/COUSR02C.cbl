@@ -226,12 +226,15 @@
                    MOVE LNAMEI   OF COUSR2AI TO SEC-USR-LNAME
                    SET USR-MODIFIED-YES TO TRUE
                END-IF
-               IF PASSWDI  OF COUSR2AI NOT = SPACES AND LOW-VALUES
-                   SET PWD-CHANGED-YES  TO TRUE
+               IF SEC-USR-PWD NOT = SPACES AND LOW-VALUES
+                   IF PASSWDI  OF COUSR2AI = SPACES OR LOW-VALUES
+                       MOVE SEC-USR-PWD TO PASSWDI OF COUSR2AI
+                   END-IF
+                   MOVE SPACES TO SEC-USR-PWD
                    SET USR-MODIFIED-YES TO TRUE
                END-IF
-               IF SEC-USR-PWD NOT = SPACES
-                   MOVE SPACES TO SEC-USR-PWD
+               IF PASSWDI  OF COUSR2AI NOT = SPACES AND LOW-VALUES
+                   SET PWD-CHANGED-YES  TO TRUE
                    SET USR-MODIFIED-YES TO TRUE
                END-IF
                IF USRTYPEI  OF COUSR2AI NOT = SEC-USR-TYPE
@@ -368,21 +371,26 @@
       *----------------------------------------------------------------*
        UPDATE-USER-SEC-FILE.
 
-           EXEC CICS REWRITE
-                DATASET   (WS-USRSEC-FILE)
-                FROM      (SEC-USER-DATA)
-                LENGTH    (LENGTH OF SEC-USER-DATA)
-                RESP      (WS-RESP-CD)
-                RESP2     (WS-REAS-CD)
-           END-EXEC.
-
-           MOVE SPACES TO PASSWDI OF COUSR2AI
-           IF WS-RESP-CD = DFHRESP(NORMAL) AND PWD-CHANGED-YES
+           MOVE DFHRESP(NORMAL) TO WS-RESP-CD
+           IF PWD-CHANGED-YES
                PERFORM STORE-USER-PWD-RECORD
                IF WS-RESP-CD NOT = DFHRESP(NORMAL)
+                   EXEC CICS UNLOCK DATASET(WS-USRSEC-FILE) END-EXEC
                    MOVE DFHRESP(ERROR) TO WS-RESP-CD
                END-IF
            END-IF
+
+           IF WS-RESP-CD = DFHRESP(NORMAL)
+               EXEC CICS REWRITE
+                    DATASET   (WS-USRSEC-FILE)
+                    FROM      (SEC-USER-DATA)
+                    LENGTH    (LENGTH OF SEC-USER-DATA)
+                    RESP      (WS-RESP-CD)
+                    RESP2     (WS-REAS-CD)
+               END-EXEC
+           END-IF
+
+           MOVE SPACES TO PASSWDI OF COUSR2AI
 
            EVALUATE WS-RESP-CD
                WHEN DFHRESP(NORMAL)

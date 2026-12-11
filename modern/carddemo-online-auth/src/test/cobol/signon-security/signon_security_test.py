@@ -236,6 +236,29 @@ class SignonSecurityTest(unittest.TestCase):
         self.assertIn('has been updated', screen.get('ERRMSG', ''))
         self.assertEqual(self.records('USRPWD')['USER0007'], rec)
 
+    def test_admin_update_migrates_unconverted_legacy_password(self):
+        self.seed([usrsec('USER0011', 'U', pwd=PW['legacy11'])], [])
+        self.term.run('COUSR02C', first=True)
+        screen = self.term.run('COUSR02C', aid='PF5', fields={
+            'USRIDIN': 'USER0011', 'FNAME': 'RENAMED', 'LNAME': 'USER', 'PASSWD': '',
+            'USRTYPE': 'U'})[0]
+        self.assertIn('has been updated', screen.get('ERRMSG', ''))
+        self.assert_no_cleartext(PW['legacy11'])
+        cred = self.records('USRPWD')['USER0011']
+        self.assertEqual(cred[32:96], sha256i(cred[16:32], PW['legacy11']))
+        self.assertEqual(self.signon('USER0011', PW['legacy11'])[0], 'COMEN01C')
+
+    def test_failed_password_reset_leaves_profile_unchanged(self):
+        sec, cred = usrsec('USER0012', 'U'), usrpwd('USER0012', PW['user12'])
+        self.seed([sec], [cred])
+        self.term.run('COUSR02C', first=True)
+        screen = self.term.run('COUSR02C', aid='PF5', fields={
+            'USRIDIN': 'USER0012', 'FNAME': 'RENAMED', 'LNAME': 'USER', 'PASSWD': PW['new12'],
+            'USRTYPE': 'A'}, env={'HX_RNG_FAIL': '1'})[0]
+        self.assertEqual(screen.get('ERRMSG'), 'Unable to Update User...')
+        self.assertEqual(self.records('USRSEC')['USER0012'], sec)
+        self.assertEqual(self.records('USRPWD')['USER0012'], cred)
+
     def test_user_delete_removes_credential(self):
         self.seed([usrsec('USER0008', 'U')], [usrpwd('USER0008', PW['user8'])])
         self.term.run('COUSR03C', first=True)

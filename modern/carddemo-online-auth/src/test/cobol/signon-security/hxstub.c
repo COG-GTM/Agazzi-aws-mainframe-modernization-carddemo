@@ -12,8 +12,6 @@
 
 static char recs[MAXRECS][MAXREC + 1];
 static int nrecs;
-static char held_ds[9], held_key[MAXREC + 1];
-
 static void ds_path(const char *ds, char *path, size_t n) {
   char name[9];
   memcpy(name, ds, 8);
@@ -49,6 +47,25 @@ static int find(const char *key, int klen) {
   return -1;
 }
 
+#define MAXHOLD 8
+
+/* Records held by READ UPDATE, one per dataset (as in CICS, holds on different files coexist). */
+static struct { char ds[8]; char key[MAXREC + 1]; } holds[MAXHOLD];
+
+static int hold_slot(const char *ds) {
+  int free_slot = -1;
+  for (int i = 0; i < MAXHOLD; i++) {
+    if (holds[i].ds[0] && memcmp(holds[i].ds, ds, 8) == 0) return i;
+    if (!holds[i].ds[0] && free_slot < 0) free_slot = i;
+  }
+  return free_slot;
+}
+
+static int find_held(const char *ds) {
+  int h = hold_slot(ds);
+  return h >= 0 && holds[h].ds[0] ? find(holds[h].key, strlen(holds[h].key)) : -1;
+}
+
 int HXFILE(char *op, char *ds, char *area, int *len, char *key, int *klen, int *resp) {
   char path[512];
   int idx;
@@ -59,9 +76,10 @@ int HXFILE(char *op, char *ds, char *area, int *len, char *key, int *klen, int *
     if (idx < 0) { *resp = 13; return 0; }
     memset(area, ' ', *len);
     memcpy(area, recs[idx], strlen(recs[idx]) < (size_t)*len ? strlen(recs[idx]) : (size_t)*len);
-    memcpy(held_ds, ds, 8);
-    memcpy(held_key, key, *klen);
-    held_key[*klen] = 0;
+    idx = hold_slot(ds);
+    memcpy(holds[idx].ds, ds, 8);
+    memcpy(holds[idx].key, key, *klen);
+    holds[idx].key[*klen] = 0;
     *resp = 0;
   } else if (strncmp(op, "WRITE ", 6) == 0) {
     if (find(key, *klen) >= 0) { *resp = 14; return 0; }
@@ -70,15 +88,14 @@ int HXFILE(char *op, char *ds, char *area, int *len, char *key, int *klen, int *
     save(path);
     *resp = 0;
   } else if (strncmp(op, "REWRITE", 7) == 0) {
-    idx = memcmp(held_ds, ds, 8) == 0 ? find(held_key, strlen(held_key)) : -1;
+    idx = find_held(ds);
     if (idx < 0) { *resp = 16; return 0; }
     memcpy(recs[idx], area, *len);
     recs[idx][*len] = 0;
     save(path);
     *resp = 0;
   } else if (strncmp(op, "DELETE", 6) == 0) {
-    idx = *klen > 0 ? find(key, *klen)
-                    : (memcmp(held_ds, ds, 8) == 0 ? find(held_key, strlen(held_key)) : -1);
+    idx = *klen > 0 ? find(key, *klen) : find_held(ds);
     if (idx < 0) { *resp = 13; return 0; }
     memmove(recs[idx], recs[idx + 1], (size_t)(nrecs - idx - 1) * sizeof recs[0]);
     nrecs--;
