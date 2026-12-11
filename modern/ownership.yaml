@@ -8,6 +8,7 @@ workstreams:
       - app/cpy/CV*.cpy
       - app/cpy/CUSTREC.cpy
       - app/cpy/CSUSR01Y.cpy
+      - app/cpy/CSOWN[WP][SD]Y.cpy
       - app/cpy/COCOM01Y.cpy
       - app/cpy/COTTL01Y.cpy
       - app/cpy/CSMSG0[12]Y.cpy

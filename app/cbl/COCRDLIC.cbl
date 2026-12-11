@@ -288,6 +288,8 @@
                                                                                 
       *CARD RECORD LAYOUT                                                       
        COPY CVACT02Y.                                                           
+      *OWNERSHIP CHECK (USER -> CUSTOMER -> ACCOUNT/CARD)
+       COPY CSOWNWSY.
                                                                                 
        LINKAGE SECTION.                                                         
        01  DFHCOMMAREA.                                                         
@@ -1403,6 +1405,15 @@
            ELSE                                                                 
              CONTINUE                                                           
            END-IF                                                               
+
+           MOVE CARD-ACCT-ID         TO OWN-CHK-ACCT-ID
+           MOVE CARD-NUM             TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET WS-EXCLUDE-THIS-RECORD TO TRUE
+              GO TO 9500-FILTER-RECORDS-EXIT
+           END-IF
                                                                                 
            .                                                                    
                                                                                 
@@ -1454,6 +1465,9 @@
            .                                                                    
                                                                                 
                                                                                 
+
+      *SHARED ACCOUNT/CARD OWNERSHIP CHECK
+       COPY CSOWNPDY.
       *
       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:12:33 CDT
       *

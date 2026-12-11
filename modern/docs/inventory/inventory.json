@@ -7062,6 +7062,30 @@
     {
       "consumers": [
         "COACTUPC",
+        "COACTVWC",
+        "COCRDLIC",
+        "COCRDUPC"
+      ],
+      "has_tabs": false,
+      "loc": 101,
+      "name": "CSOWNPDY",
+      "path": "app/cpy/CSOWNPDY.cpy"
+    },
+    {
+      "consumers": [
+        "COACTUPC",
+        "COACTVWC",
+        "COCRDLIC",
+        "COCRDUPC"
+      ],
+      "has_tabs": false,
+      "loc": 44,
+      "name": "CSOWNWSY",
+      "path": "app/cpy/CSOWNWSY.cpy"
+    },
+    {
+      "consumers": [
+        "COACTUPC",
         "COTRTUPC"
       ],
       "has_tabs": false,
@@ -12969,6 +12993,8 @@
         "CSLKPCDY",
         "CSMSG01Y",
         "CSMSG02Y",
+        "CSOWNPDY",
+        "CSOWNWSY",
         "CSSETATY",
         "CSSTRPFY",
         "CSUSR01Y",
@@ -12983,7 +13009,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 3368,
+      "loc": 3391,
       "name": "COACTUPC",
       "path": "app/cbl/COACTUPC.cbl",
       "xctl": [
@@ -13019,6 +13045,8 @@
         "CSDAT01Y",
         "CSMSG01Y",
         "CSMSG02Y",
+        "CSOWNPDY",
+        "CSOWNWSY",
         "CSSTRPFY",
         "CSUSR01Y",
         "CVACT01Y",
@@ -13031,7 +13059,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 703,
+      "loc": 715,
       "name": "COACTVWC",
       "path": "app/cbl/COACTVWC.cbl",
       "xctl": [
@@ -13151,6 +13179,8 @@
         "COTTL01Y",
         "CSDAT01Y",
         "CSMSG01Y",
+        "CSOWNPDY",
+        "CSOWNWSY",
         "CSSTRPFY",
         "CSUSR01Y",
         "CVACT02Y",
@@ -13160,7 +13190,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 1093,
+      "loc": 1103,
       "name": "COCRDLIC",
       "path": "app/cbl/COCRDLIC.cbl",
       "xctl": [
@@ -13237,6 +13267,8 @@
         "CSDAT01Y",
         "CSMSG01Y",
         "CSMSG02Y",
+        "CSOWNPDY",
+        "CSOWNWSY",
         "CSSTRPFY",
         "CSUSR01Y",
         "CVACT02Y",
@@ -13247,7 +13279,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 1194,
+      "loc": 1218,
       "name": "COCRDUPC",
       "path": "app/cbl/COCRDUPC.cbl",
       "xctl": [
@@ -14098,8 +14130,8 @@
   "totals": {
     "batch": 14,
     "bms_mapsets": 21,
-    "cobol_loc": 23550,
-    "copybooks": 65,
+    "cobol_loc": 23619,
+    "copybooks": 67,
     "jcl": 46,
     "online": 25,
     "programs": 44,

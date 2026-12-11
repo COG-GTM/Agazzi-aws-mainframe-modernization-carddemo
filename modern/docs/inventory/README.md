@@ -5,8 +5,8 @@
 |---|---|
 | batch | 14 |
 | bms_mapsets | 21 |
-| cobol_loc | 23550 |
-| copybooks | 65 |
+| cobol_loc | 23619 |
+| copybooks | 67 |
 | jcl | 46 |
 | online | 25 |
 | programs | 44 |

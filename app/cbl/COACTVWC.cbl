@@ -252,6 +252,8 @@
                                                                                 
       *CUSTOMER LAYOUT                                                          
        COPY CVCUS01Y.                                                           
+      *OWNERSHIP CHECK (USER -> CUSTOMER -> ACCOUNT/CARD)
+       COPY CSOWNWSY.
                                                                                 
        LINKAGE SECTION.                                                         
        01  DFHCOMMAREA.                                                         
@@ -687,7 +689,18 @@
        9000-READ-ACCT.                                                          
                                                                                 
            SET  WS-NO-INFO-MESSAGE  TO TRUE
-           
+
+           MOVE CDEMO-ACCT-ID        TO OWN-CHK-ACCT-ID
+           MOVE SPACES               TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET INPUT-ERROR            TO TRUE
+              SET FLG-ACCTFILTER-NOT-OK  TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9000-READ-ACCT-EXIT
+           END-IF
+
            MOVE CDEMO-ACCT-ID TO WS-CARD-RID-ACCT-ID                            
                                                                                 
            PERFORM 9200-GETCARDXREF-BYACCT                                      
@@ -936,6 +949,9 @@
            END-EXEC                                                             
            .                                                                    
                                                                                 
+
+      *SHARED ACCOUNT/CARD OWNERSHIP CHECK
+       COPY CSOWNPDY.
       *
       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:12:32 CDT
       *
