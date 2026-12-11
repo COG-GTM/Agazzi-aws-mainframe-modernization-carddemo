@@ -13,15 +13,17 @@ Fase: Fase 1 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-9 file, 888 LOC totali (da `modern/ownership.yaml`):
+11 file, 1128 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
 | `app/asm/COBDATFT.asm` | 84 | — | — | — |
 | `app/asm/MVSWAIT.asm` | 30 | — | — | — |
 | `app/cbl/CSUTLDTC.cbl` | 114 | subroutine | — | — |
+| `app/cbl/CSUTLPWH.cbl` | 137 | subroutine | CSPWH01Y | CSNBOWH, CSNBRNG |
 | `app/cpy/CODATECN.cpy` | 52 | — | — | — |
 | `app/cpy/CSDAT01Y.cpy` | 58 | — | — | — |
+| `app/cpy/CSPWH01Y.cpy` | 33 | — | — | — |
 | `app/cpy/CSUTLDPY.cpy` | 375 | — | — | — |
 | `app/cpy/CSUTLDWY.cpy` | 89 | — | — | — |
 | `app/maclib/ASMWAIT.mac` | 20 | — | — | — |

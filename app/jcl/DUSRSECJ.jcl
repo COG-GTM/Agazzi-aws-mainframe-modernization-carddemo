@@ -86,6 +86,49 @@ USER0005LEE                 TING                PASSWORDU
 //SYSIN    DD  *
   REPRO INFILE(IN) OUTFILE(OUT)
 /*
+//*
+//*-------------------------------------------------------------------*
+//* DEFINE VSAM FILE FOR USER CREDENTIALS (SALTED HASH + LOCKOUT)
+//*-------------------------------------------------------------------*
+//*
+//STEP04  EXEC PGM=IDCAMS
+//SYSPRINT DD  SYSOUT=*
+//SYSIN    DD  *
+ DELETE                  AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS
+ SET       MAXCC = 0
+ DEFINE    CLUSTER (NAME(AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS)    -
+                    KEYS(8,0)                                 -
+                    RECORDSIZE(128,128)                       -
+                    REUSE                                     -
+                    INDEXED                                   -
+                    TRACKS(45,15)                             -
+                    FREESPACE(10,15)                          -
+                    CISZ(8192))                               -
+           DATA    (NAME(AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS.DAT)) -
+           INDEX   (NAME(AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS.IDX))
+/*
+//*
+//*-------------------------------------------------------------------*
+//* HASH SEED PASSWORDS INTO USRPWD AND BLANK THEM IN USRSEC
+//*-------------------------------------------------------------------*
+//*
+//STEP05  EXEC PGM=CBUSR01C
+//STEPLIB  DD DISP=SHR,
+//         DSN=AWS.M2.CARDDEMO.LOADLIB
+//USRSEC   DD DISP=SHR,
+//         DSN=AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS
+//USRPWD   DD DISP=SHR,
+//         DSN=AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS
+//SYSOUT   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//*
+//*-------------------------------------------------------------------*
+//* DELETE THE CLEARTEXT SEED DATASET
+//*-------------------------------------------------------------------*
+//*
+//STEP06  EXEC PGM=IEFBR14,COND=(0,NE)
+//DD01     DD DSN=AWS.M2.CARDDEMO.USRSEC.PS,
+//            DISP=(OLD,DELETE,DELETE)
 //
 //*
 //* Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:23:06 CDT

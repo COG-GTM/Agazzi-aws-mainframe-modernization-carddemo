@@ -3,14 +3,14 @@
 
 | Metric | Value |
 |---|---|
-| batch | 14 |
+| batch | 15 |
 | bms_mapsets | 21 |
-| cobol_loc | 23550 |
-| copybooks | 65 |
+| cobol_loc | 24028 |
+| copybooks | 67 |
 | jcl | 46 |
 | online | 25 |
-| programs | 44 |
-| subroutines | 5 |
+| programs | 46 |
+| subroutines | 6 |
 | transactions | 25 |
 
 Files: programs.md, transactions.md, bms.md, jcl.md, datasets.md, copybooks.md, scheduler.md, call-graph.mmd, inventory.json

@@ -18,6 +18,8 @@
          05 SEC-USR-ID                 PIC X(08).
          05 SEC-USR-FNAME              PIC X(20).
          05 SEC-USR-LNAME              PIC X(20).
+      * SEC-USR-PWD is retired and always SPACES. Password hashes and
+      * lockout state live in the USRPWD file (copybook CSUSR02Y).
          05 SEC-USR-PWD                PIC X(08).
          05 SEC-USR-TYPE               PIC X(01).
          05 SEC-USR-FILLER             PIC X(23).

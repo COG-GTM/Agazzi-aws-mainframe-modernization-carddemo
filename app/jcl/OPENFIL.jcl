@@ -28,6 +28,7 @@
  /F CICSAWSA,'CEMT SET FIL(ACCTDAT ) OPE'                                       
  /F CICSAWSA,'CEMT SET FIL(CXACAIX ) OPE'                                       
  /F CICSAWSA,'CEMT SET FIL(USRSEC ) OPE'                                       
+ /F CICSAWSA,'CEMT SET FIL(USRPWD ) OPE'                                       
 /*      
 //*
 //* Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:23:06 CDT

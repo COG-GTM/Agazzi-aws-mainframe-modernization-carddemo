@@ -37,6 +37,8 @@
          05 WS-TRANID                  PIC X(04) VALUE 'CU02'.
          05 WS-MESSAGE                 PIC X(80) VALUE SPACES.
          05 WS-USRSEC-FILE             PIC X(08) VALUE 'USRSEC  '.
+         05 WS-USRPWD-FILE             PIC X(08) VALUE 'USRPWD  '.
+         05 WS-PWD-OLD-DATA            PIC X(128).
          05 WS-ERR-FLG                 PIC X(01) VALUE 'N'.
            88 ERR-FLG-ON                         VALUE 'Y'.
            88 ERR-FLG-OFF                        VALUE 'N'.
@@ -45,6 +47,9 @@
          05 WS-USR-MODIFIED            PIC X(01) VALUE 'N'.
            88 USR-MODIFIED-YES                   VALUE 'Y'.
            88 USR-MODIFIED-NO                    VALUE 'N'.
+         05 WS-PWD-CHANGED             PIC X(01) VALUE 'N'.
+           88 PWD-CHANGED-YES                    VALUE 'Y'.
+           88 PWD-CHANGED-NO                     VALUE 'N'.
 
        COPY COCOM01Y.
           05 CDEMO-CU02-INFO.
@@ -63,6 +68,8 @@
        COPY CSDAT01Y.
        COPY CSMSG01Y.
        COPY CSUSR01Y.
+       COPY CSUSR02Y.
+       COPY CSPWH01Y.
 
        COPY DFHAID.
        COPY DFHBMSCA.
@@ -83,6 +90,7 @@
 
            SET ERR-FLG-OFF     TO TRUE
            SET USR-MODIFIED-NO TO TRUE
+           SET PWD-CHANGED-NO  TO TRUE
 
            MOVE SPACES TO WS-MESSAGE
                           ERRMSGO OF COUSR2AO
@@ -166,7 +174,7 @@
            IF NOT ERR-FLG-ON
                MOVE SEC-USR-FNAME      TO FNAMEI    OF COUSR2AI
                MOVE SEC-USR-LNAME      TO LNAMEI    OF COUSR2AI
-               MOVE SEC-USR-PWD        TO PASSWDI   OF COUSR2AI
+               MOVE SPACES             TO PASSWDI   OF COUSR2AI
                MOVE SEC-USR-TYPE       TO USRTYPEI  OF COUSR2AI
                PERFORM SEND-USRUPD-SCREEN
            END-IF.
@@ -195,12 +203,6 @@
                                    WS-MESSAGE
                    MOVE -1       TO LNAMEL OF COUSR2AI
                    PERFORM SEND-USRUPD-SCREEN
-               WHEN PASSWDI OF COUSR2AI = SPACES OR LOW-VALUES
-                   MOVE 'Y'     TO WS-ERR-FLG
-                   MOVE 'Password can NOT be empty...' TO
-                                   WS-MESSAGE
-                   MOVE -1       TO PASSWDL OF COUSR2AI
-                   PERFORM SEND-USRUPD-SCREEN
                WHEN USRTYPEI OF COUSR2AI = SPACES OR LOW-VALUES
                    MOVE 'Y'     TO WS-ERR-FLG
                    MOVE 'User Type can NOT be empty...' TO
@@ -224,8 +226,12 @@
                    MOVE LNAMEI   OF COUSR2AI TO SEC-USR-LNAME
                    SET USR-MODIFIED-YES TO TRUE
                END-IF
-               IF PASSWDI  OF COUSR2AI NOT = SEC-USR-PWD
-                   MOVE PASSWDI  OF COUSR2AI TO SEC-USR-PWD
+               IF PASSWDI  OF COUSR2AI NOT = SPACES AND LOW-VALUES
+                   SET PWD-CHANGED-YES  TO TRUE
+                   SET USR-MODIFIED-YES TO TRUE
+               END-IF
+               IF SEC-USR-PWD NOT = SPACES
+                   MOVE SPACES TO SEC-USR-PWD
                    SET USR-MODIFIED-YES TO TRUE
                END-IF
                IF USRTYPEI  OF COUSR2AI NOT = SEC-USR-TYPE
@@ -234,7 +240,12 @@
                END-IF
 
                IF USR-MODIFIED-YES
-                   PERFORM UPDATE-USER-SEC-FILE
+                   IF PWD-CHANGED-YES
+                       PERFORM BUILD-USER-PWD-RECORD
+                   END-IF
+                   IF NOT ERR-FLG-ON
+                       PERFORM UPDATE-USER-SEC-FILE
+                   END-IF
                ELSE
                    MOVE 'Please modify to update ...' TO
                                    WS-MESSAGE
@@ -365,6 +376,14 @@
                 RESP2     (WS-REAS-CD)
            END-EXEC.
 
+           MOVE SPACES TO PASSWDI OF COUSR2AI
+           IF WS-RESP-CD = DFHRESP(NORMAL) AND PWD-CHANGED-YES
+               PERFORM STORE-USER-PWD-RECORD
+               IF WS-RESP-CD NOT = DFHRESP(NORMAL)
+                   MOVE DFHRESP(ERROR) TO WS-RESP-CD
+               END-IF
+           END-IF
+
            EVALUATE WS-RESP-CD
                WHEN DFHRESP(NORMAL)
                    MOVE SPACES             TO WS-MESSAGE
@@ -387,6 +406,73 @@
                                    WS-MESSAGE
                    MOVE -1       TO FNAMEL OF COUSR2AI
                    PERFORM SEND-USRUPD-SCREEN
+           END-EVALUATE.
+
+      *----------------------------------------------------------------*
+      *                      BUILD-USER-PWD-RECORD
+      *----------------------------------------------------------------*
+       BUILD-USER-PWD-RECORD.
+
+           INITIALIZE SEC-PWD-DATA
+           MOVE SEC-USR-ID           TO SEC-PWD-USR-ID
+           SET SEC-PWD-ALGO-SHA256I  TO TRUE
+           SET PWH-FN-NEWSALT        TO TRUE
+           CALL 'CSUTLPWH' USING PWH-AREA
+           IF PWH-RC-OK
+               SET PWH-FN-HASH       TO TRUE
+               MOVE FUNCTION UPPER-CASE(PASSWDI OF COUSR2AI)
+                                     TO PWH-PASSWORD
+               CALL 'CSUTLPWH' USING PWH-AREA
+               MOVE SPACES           TO PWH-PASSWORD
+           END-IF
+
+           IF PWH-RC-OK
+               MOVE PWH-SALT         TO SEC-PWD-SALT
+               MOVE PWH-HASH         TO SEC-PWD-HASH
+           ELSE
+               MOVE SPACES  TO PASSWDI OF COUSR2AI
+               MOVE 'Y'     TO WS-ERR-FLG
+               MOVE 'Unable to Update User...' TO
+                               WS-MESSAGE
+               MOVE -1       TO FNAMEL OF COUSR2AI
+               PERFORM SEND-USRUPD-SCREEN
+           END-IF.
+
+      *----------------------------------------------------------------*
+      *                      STORE-USER-PWD-RECORD
+      *----------------------------------------------------------------*
+       STORE-USER-PWD-RECORD.
+
+           EXEC CICS READ
+                DATASET   (WS-USRPWD-FILE)
+                INTO      (WS-PWD-OLD-DATA)
+                LENGTH    (LENGTH OF WS-PWD-OLD-DATA)
+                RIDFLD    (SEC-PWD-USR-ID)
+                KEYLENGTH (LENGTH OF SEC-PWD-USR-ID)
+                UPDATE
+                RESP      (WS-RESP-CD)
+                RESP2     (WS-REAS-CD)
+           END-EXEC
+
+           EVALUATE WS-RESP-CD
+               WHEN DFHRESP(NORMAL)
+                   EXEC CICS REWRITE
+                        DATASET   (WS-USRPWD-FILE)
+                        FROM      (SEC-PWD-DATA)
+                        LENGTH    (LENGTH OF SEC-PWD-DATA)
+                        RESP      (WS-RESP-CD)
+                        RESP2     (WS-REAS-CD)
+                   END-EXEC
+               WHEN DFHRESP(NOTFND)
+                   EXEC CICS WRITE
+                        DATASET   (WS-USRPWD-FILE)
+                        FROM      (SEC-PWD-DATA)
+                        LENGTH    (LENGTH OF SEC-PWD-DATA)
+                        RIDFLD    (SEC-PWD-USR-ID)
+                        KEYLENGTH (LENGTH OF SEC-PWD-USR-ID)
+                        RESP      (WS-RESP-CD)
+                        RESP2     (WS-REAS-CD)
+                   END-EXEC
            END-EVALUATE.
 
       *----------------------------------------------------------------*

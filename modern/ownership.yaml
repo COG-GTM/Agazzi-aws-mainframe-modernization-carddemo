@@ -7,7 +7,7 @@ workstreams:
     legacy:
       - app/cpy/CV*.cpy
       - app/cpy/CUSTREC.cpy
-      - app/cpy/CSUSR01Y.cpy
+      - app/cpy/CSUSR0[12]Y.cpy
       - app/cpy/COCOM01Y.cpy
       - app/cpy/COTTL01Y.cpy
       - app/cpy/CSMSG0[12]Y.cpy
@@ -24,6 +24,8 @@ workstreams:
       - app/asm/*
       - app/maclib/*
       - app/cbl/CSUTLDTC.cbl
+      - app/cbl/CSUTLPWH.cbl
+      - app/cpy/CSPWH01Y.cpy
       - app/cpy/CSDAT01Y.cpy
       - app/cpy/CODATECN.cpy
       - app/cpy/CSUTLDWY.cpy
@@ -69,6 +71,7 @@ workstreams:
       - app/jcl/TRANTYPE.jcl
       - app/jcl/TRANCATG.jcl
       - app/jcl/DUSRSECJ.jcl
+      - app/cbl/CBUSR01C.cbl
       - app/jcl/DEFCUST.jcl
       - app/jcl/REPTFILE.jcl
       - app/jcl/ESDSRRDS.jcl
