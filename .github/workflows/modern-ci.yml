@@ -61,10 +61,10 @@ jobs:
         with: {python-version: "3.12"}
       - name: Install GnuCOBOL + faketime
         run: sudo apt-get update && sudo apt-get install -y gnucobol faketime && pip install pyyaml==6.0.2
-      - name: COBOL golden masters reproducible (zero diff)
-        run: ./tools/golden/run-cobol.sh all --verify
       - name: Sign-on credential regression (COSGN00C hashed passwords + lockout)
         run: python3 carddemo-online-auth/src/test/cobol/signon-security/signon_security_test.py
+      - name: COBOL golden masters reproducible (zero diff)
+        run: ./tools/golden/run-cobol.sh all --verify
       - name: Parity gate + integration tests (Testcontainers PostgreSQL 16)
         run: ./mvnw -B -Pparity,it verify
 
