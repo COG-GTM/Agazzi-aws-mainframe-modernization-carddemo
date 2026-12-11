@@ -69,7 +69,8 @@ public class AppUserCredentialService implements UserCredentialService {
   }
 
   private boolean passwordMatches(String typedX8, String stored) {
-    if (stored == null) {
+    // Blank = credential moved to USRPWD hash (CBUSR01C); never treat it as an empty password.
+    if (stored == null || stored.isBlank()) {
       return false;
     }
     String s = stored.strip();
