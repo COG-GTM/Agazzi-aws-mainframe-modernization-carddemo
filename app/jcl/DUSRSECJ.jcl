@@ -91,7 +91,7 @@ USER0005LEE                 TING                PASSWORDU
 //* DEFINE VSAM FILE FOR USER CREDENTIALS (SALTED HASH + LOCKOUT)
 //*-------------------------------------------------------------------*
 //*
-//STEP04  EXEC PGM=IDCAMS
+//STEP04  EXEC PGM=IDCAMS,COND=(0,NE)
 //SYSPRINT DD  SYSOUT=*
 //SYSIN    DD  *
  DELETE                  AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS
@@ -112,7 +112,7 @@ USER0005LEE                 TING                PASSWORDU
 //* HASH SEED PASSWORDS INTO USRPWD AND BLANK THEM IN USRSEC
 //*-------------------------------------------------------------------*
 //*
-//STEP05  EXEC PGM=CBUSR01C
+//STEP05  EXEC PGM=CBUSR01C,COND=(0,NE)
 //STEPLIB  DD DISP=SHR,
 //         DSN=AWS.M2.CARDDEMO.LOADLIB
 //USRSEC   DD DISP=SHR,
