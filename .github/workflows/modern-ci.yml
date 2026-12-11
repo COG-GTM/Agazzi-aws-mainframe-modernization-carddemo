@@ -50,7 +50,9 @@ jobs:
             modern/**/target/surefire-reports/**
 
   parity:
-    runs-on: ubuntu-latest
+    # Goldens were generated with GnuCOBOL 3.1.2 (Ubuntu 24.04); ubuntu-latest (26.04) ships 3.2,
+    # whose POSTTRAN output differs from the committed goldens.
+    runs-on: ubuntu-24.04
     env:
       CARDDEMO_REQUIRE_COBOL: "true"
     steps:
@@ -61,6 +63,8 @@ jobs:
         with: {python-version: "3.12"}
       - name: Install GnuCOBOL + faketime
         run: sudo apt-get update && sudo apt-get install -y gnucobol faketime && pip install pyyaml==6.0.2
+      - name: Sign-on credential regression (COSGN00C hashed passwords + lockout)
+        run: python3 carddemo-online-auth/src/test/cobol/signon-security/signon_security_test.py
       - name: COBOL golden masters reproducible (zero diff)
         run: ./tools/golden/run-cobol.sh all --verify
       - name: Parity gate + integration tests (Testcontainers PostgreSQL 16)

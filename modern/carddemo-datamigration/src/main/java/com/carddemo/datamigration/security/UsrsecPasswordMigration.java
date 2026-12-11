@@ -67,6 +67,10 @@ public class UsrsecPasswordMigration {
               hashed++;
               continue;
             }
+            // blank = credential already moved to the USRPWD hash by CBUSR01C: never hash ""
+            if (pwd.isBlank()) {
+              continue;
+            }
             String hash = PREFIX + bcrypt.encode(legacyText(pwd));
             if (!bcrypt.matches(legacyText(pwd), hash.substring(PREFIX.length()))) {
               throw new IllegalStateException("BCrypt self-check failed for " + id.trim());

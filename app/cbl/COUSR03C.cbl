@@ -37,6 +37,7 @@
          05 WS-TRANID                  PIC X(04) VALUE 'CU03'.
          05 WS-MESSAGE                 PIC X(80) VALUE SPACES.
          05 WS-USRSEC-FILE             PIC X(08) VALUE 'USRSEC  '.
+         05 WS-USRPWD-FILE             PIC X(08) VALUE 'USRPWD  '.
          05 WS-ERR-FLG                 PIC X(01) VALUE 'N'.
            88 ERR-FLG-ON                         VALUE 'Y'.
            88 ERR-FLG-OFF                        VALUE 'N'.
@@ -305,10 +306,23 @@
        DELETE-USER-SEC-FILE.
 
            EXEC CICS DELETE
-                DATASET   (WS-USRSEC-FILE)
+                DATASET   (WS-USRPWD-FILE)
+                RIDFLD    (SEC-USR-ID)
+                KEYLENGTH (LENGTH OF SEC-USR-ID)
                 RESP      (WS-RESP-CD)
                 RESP2     (WS-REAS-CD)
            END-EXEC.
+
+           IF WS-RESP-CD = DFHRESP(NORMAL) OR DFHRESP(NOTFND)
+               EXEC CICS DELETE
+                    DATASET   (WS-USRSEC-FILE)
+                    RESP      (WS-RESP-CD)
+                    RESP2     (WS-REAS-CD)
+               END-EXEC
+           ELSE
+               EXEC CICS UNLOCK DATASET(WS-USRSEC-FILE) END-EXEC
+               MOVE DFHRESP(ERROR) TO WS-RESP-CD
+           END-IF
 
            EVALUATE WS-RESP-CD
                WHEN DFHRESP(NORMAL)

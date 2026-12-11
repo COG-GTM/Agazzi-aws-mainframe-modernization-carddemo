@@ -37,6 +37,8 @@
          05 WS-TRANID                  PIC X(04) VALUE 'CC00'.
          05 WS-MESSAGE                 PIC X(80) VALUE SPACES.
          05 WS-USRSEC-FILE             PIC X(08) VALUE 'USRSEC  '.
+         05 WS-USRPWD-FILE             PIC X(08) VALUE 'USRPWD  '.
+         05 WS-MAX-SIGNON-FAILS        PIC 9(02) VALUE 5.
          05 WS-ERR-FLG                 PIC X(01) VALUE 'N'.
            88 ERR-FLG-ON                         VALUE 'Y'.
            88 ERR-FLG-OFF                        VALUE 'N'.
@@ -53,6 +55,8 @@
        COPY CSDAT01Y.
        COPY CSMSG01Y.
        COPY CSUSR01Y.
+       COPY CSUSR02Y.
+       COPY CSPWH01Y.
 
        COPY DFHAID.
        COPY DFHBMSCA.
@@ -220,30 +224,7 @@
 
            EVALUATE WS-RESP-CD
                WHEN 0
-                   IF SEC-USR-PWD = WS-USER-PWD
-                       MOVE WS-TRANID    TO CDEMO-FROM-TRANID
-                       MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
-                       MOVE WS-USER-ID   TO CDEMO-USER-ID
-                       MOVE SEC-USR-TYPE TO CDEMO-USER-TYPE
-                       MOVE ZEROS        TO CDEMO-PGM-CONTEXT
-
-                       IF CDEMO-USRTYP-ADMIN
-                            EXEC CICS XCTL
-                              PROGRAM ('COADM01C')
-                              COMMAREA(CARDDEMO-COMMAREA)
-                            END-EXEC
-                       ELSE
-                            EXEC CICS XCTL
-                              PROGRAM ('COMEN01C')
-                              COMMAREA(CARDDEMO-COMMAREA)
-                            END-EXEC
-                       END-IF
-                   ELSE
-                       MOVE 'Wrong Password. Try again ...' TO
-                                                          WS-MESSAGE
-                       MOVE -1       TO PASSWDL OF COSGN0AI
-                       PERFORM SEND-SIGNON-SCREEN
-                   END-IF
+                   PERFORM VERIFY-USER-PASSWORD
                WHEN 13
                    MOVE 'Y'      TO WS-ERR-FLG
                    MOVE 'User not found. Try again ...' TO WS-MESSAGE
@@ -255,6 +236,127 @@
                    MOVE -1       TO USERIDL OF COSGN0AI
                    PERFORM SEND-SIGNON-SCREEN
            END-EVALUATE.
+
+      *----------------------------------------------------------------*
+      *                      VERIFY-USER-PASSWORD
+      *----------------------------------------------------------------*
+       VERIFY-USER-PASSWORD.
+
+           EXEC CICS READ
+                DATASET   (WS-USRPWD-FILE)
+                INTO      (SEC-PWD-DATA)
+                LENGTH    (LENGTH OF SEC-PWD-DATA)
+                RIDFLD    (WS-USER-ID)
+                KEYLENGTH (LENGTH OF WS-USER-ID)
+                UPDATE
+                RESP      (WS-RESP-CD)
+                RESP2     (WS-REAS-CD)
+           END-EXEC.
+
+           EVALUATE TRUE
+               WHEN WS-RESP-CD NOT = 0
+                   PERFORM SIGNON-VERIFY-ERROR
+               WHEN NOT SEC-PWD-ALGO-SHA256I
+                   EXEC CICS UNLOCK DATASET(WS-USRPWD-FILE) END-EXEC
+                   PERFORM SIGNON-VERIFY-ERROR
+               WHEN SEC-PWD-FAIL-CNT >= WS-MAX-SIGNON-FAILS
+                   EXEC CICS UNLOCK DATASET(WS-USRPWD-FILE) END-EXEC
+                   PERFORM SIGNON-USER-LOCKED
+               WHEN OTHER
+                   SET PWH-FN-VERIFY  TO TRUE
+                   MOVE WS-USER-PWD   TO PWH-PASSWORD
+                   MOVE SEC-PWD-SALT  TO PWH-SALT
+                   MOVE SEC-PWD-HASH  TO PWH-EXPECTED
+                   CALL 'CSUTLPWH' USING PWH-AREA
+                   MOVE SPACES        TO WS-USER-PWD
+                                         PWH-PASSWORD
+                   EVALUATE TRUE
+                       WHEN PWH-RC-OK
+                           MOVE ZEROS TO SEC-PWD-FAIL-CNT
+                           PERFORM REWRITE-USER-PWD-FILE
+                           IF WS-RESP-CD = 0
+                               PERFORM SIGNON-USER
+                           ELSE
+                               PERFORM SIGNON-VERIFY-ERROR
+                           END-IF
+                       WHEN PWH-RC-MISMATCH
+                           ADD 1 TO SEC-PWD-FAIL-CNT
+                           PERFORM REWRITE-USER-PWD-FILE
+                           EVALUATE TRUE
+                             WHEN WS-RESP-CD NOT = 0
+                               PERFORM SIGNON-VERIFY-ERROR
+                             WHEN SEC-PWD-FAIL-CNT
+                                      >= WS-MAX-SIGNON-FAILS
+                               PERFORM SIGNON-USER-LOCKED
+                             WHEN OTHER
+                               MOVE 'Wrong Password. Try again ...' TO
+                                                          WS-MESSAGE
+                               MOVE -1       TO PASSWDL OF COSGN0AI
+                               PERFORM SEND-SIGNON-SCREEN
+                           END-EVALUATE
+                       WHEN OTHER
+                           EXEC CICS UNLOCK DATASET(WS-USRPWD-FILE)
+                           END-EXEC
+                           PERFORM SIGNON-VERIFY-ERROR
+                   END-EVALUATE
+           END-EVALUATE.
+
+      *----------------------------------------------------------------*
+      *                      REWRITE-USER-PWD-FILE
+      *----------------------------------------------------------------*
+       REWRITE-USER-PWD-FILE.
+
+           EXEC CICS REWRITE
+                DATASET   (WS-USRPWD-FILE)
+                FROM      (SEC-PWD-DATA)
+                LENGTH    (LENGTH OF SEC-PWD-DATA)
+                RESP      (WS-RESP-CD)
+                RESP2     (WS-REAS-CD)
+           END-EXEC.
+
+      *----------------------------------------------------------------*
+      *                      SIGNON-USER
+      *----------------------------------------------------------------*
+       SIGNON-USER.
+
+           MOVE WS-TRANID    TO CDEMO-FROM-TRANID
+           MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+           MOVE WS-USER-ID   TO CDEMO-USER-ID
+           MOVE SEC-USR-TYPE TO CDEMO-USER-TYPE
+           MOVE ZEROS        TO CDEMO-PGM-CONTEXT
+
+           IF CDEMO-USRTYP-ADMIN
+                EXEC CICS XCTL
+                  PROGRAM ('COADM01C')
+                  COMMAREA(CARDDEMO-COMMAREA)
+                END-EXEC
+           ELSE
+                EXEC CICS XCTL
+                  PROGRAM ('COMEN01C')
+                  COMMAREA(CARDDEMO-COMMAREA)
+                END-EXEC
+           END-IF.
+
+      *----------------------------------------------------------------*
+      *                      SIGNON-USER-LOCKED
+      *----------------------------------------------------------------*
+       SIGNON-USER-LOCKED.
+
+           MOVE 'Y'      TO WS-ERR-FLG
+           MOVE 'User is locked. Contact your administrator ...' TO
+                                                          WS-MESSAGE
+           MOVE -1       TO USERIDL OF COSGN0AI
+           PERFORM SEND-SIGNON-SCREEN.
+
+      *----------------------------------------------------------------*
+      *                      SIGNON-VERIFY-ERROR
+      *----------------------------------------------------------------*
+       SIGNON-VERIFY-ERROR.
+
+           MOVE 'Y'      TO WS-ERR-FLG
+           MOVE 'Unable to verify the User ...' TO WS-MESSAGE
+           MOVE -1       TO USERIDL OF COSGN0AI
+           PERFORM SEND-SIGNON-SCREEN.
       *
       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:12:33 CDT
       *

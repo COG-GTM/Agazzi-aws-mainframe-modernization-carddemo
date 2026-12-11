@@ -43,6 +43,7 @@ signed off before the artifact is switched off.
 | FILE | CXACAIX | AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX.PATH | o1-auth |
 | FILE | TRANSACT | AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS | o1-auth |
 | FILE | USRSEC | AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS | o1-auth |
+| FILE | USRPWD | AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS | o1-auth |
 | MAPSET | COACTUP |  | o1-auth |
 | MAPSET | COACTVW |  | o1-auth |
 | MAPSET | COADM01 |  | o1-auth |
@@ -138,7 +139,7 @@ signed off before the artifact is switched off.
 | DEFGDGB | `app/jcl/DEFGDGB.jcl` | IDCAMS | AWS.M2.CARDDEMO.TRANSACT.BKUP, AWS.M2.CARDDEMO.TRANSACT.DALY, AWS.M2.CARDDEMO.TRANREPT, AWS.M2.CARDDEMO.TCATBALF.BKUP, AWS.M2.CARDDEMO.SYSTRAN, AWS.M2.CARDDEMO.TRANSACT.COMBINED | b4-datalifecycle |
 | DEFGDGD | `app/jcl/DEFGDGD.jcl` | IDCAMS, IEBGENER | AWS.M2.CARDDEMO.TRANTYPE.BKUP, AWS.M2.CARDDEMO.TRANCATG.PS.BKUP, AWS.M2.CARDDEMO.DISCGRP.BKUP | b4-datalifecycle |
 | DISCGRP | `app/jcl/DISCGRP.jcl` | IDCAMS | AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS | b2-interest |
-| DUSRSECJ | `app/jcl/DUSRSECJ.jcl` | IDCAMS, IEBGENER, IEFBR14 | AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS | b4-datalifecycle |
+| DUSRSECJ | `app/jcl/DUSRSECJ.jcl` | CBUSR01C, IDCAMS, IEBGENER, IEFBR14 | AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS, AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS | b4-datalifecycle |
 | ESDSRRDS | `app/jcl/ESDSRRDS.jcl` | IDCAMS, IEBGENER, IEFBR14 | AWS.M2.CARDDEMO.USRSEC.VSAM.ESDS, AWS.M2.CARDDEMO.USRSEC.VSAM.RRDS | b4-datalifecycle |
 | FTPJCL | `app/jcl/FTPJCL.JCL` | FTP | - | b5-orchestration |
 | INTCALC | `app/jcl/INTCALC.jcl` | CBACT04C | - | b2-interest |
@@ -197,6 +198,7 @@ signed off before the artifact is switched off.
 | AWS.M2.CARDDEMO.TRANTYPE.BKUP | GENERATIONDATAGROUP | LIMIT 5 | DEFGDGD | `s3://<archive-bucket>/mainframe/gdg/AWS.M2.CARDDEMO.TRANTYPE.BKUP/` |
 | AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS | CLUSTER | INDEXED | TRANTYPE | `s3://<archive-bucket>/mainframe/vsam/AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS/` |
 | AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS | CLUSTER | INDEXED | CREASTMT | `s3://<archive-bucket>/mainframe/vsam/AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS/` |
+| AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS | CLUSTER | INDEXED | DUSRSECJ | `s3://<archive-bucket>/mainframe/vsam/AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS/` |
 | AWS.M2.CARDDEMO.USRSEC.VSAM.ESDS | CLUSTER | NONINDEXED | ESDSRRDS | `s3://<archive-bucket>/mainframe/vsam/AWS.M2.CARDDEMO.USRSEC.VSAM.ESDS/` |
 | AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS | CLUSTER | INDEXED | DUSRSECJ | `s3://<archive-bucket>/mainframe/vsam/AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS/` |
 | AWS.M2.CARDDEMO.USRSEC.VSAM.RRDS | CLUSTER | NUMBERED | ESDSRRDS | `s3://<archive-bucket>/mainframe/vsam/AWS.M2.CARDDEMO.USRSEC.VSAM.RRDS/` |
@@ -218,6 +220,7 @@ signed off before the artifact is switched off.
 | CBTRN01C | batch | `app/cbl/CBTRN01C.cbl` | b1-posting |
 | CBTRN02C | batch | `app/cbl/CBTRN02C.cbl` | b1-posting |
 | CBTRN03C | batch | `app/cbl/CBTRN03C.cbl` | b3-reports |
+| CBUSR01C | batch | `app/cbl/CBUSR01C.cbl` | b4-datalifecycle |
 | COACCT01 | online+mq | `app/app-vsam-mq/cbl/COACCT01.cbl` | x3-mqinquiry |
 | COACTUPC | online | `app/cbl/COACTUPC.cbl` | o2-account |
 | COACTVWC | online | `app/cbl/COACTVWC.cbl` | o2-account |
@@ -246,13 +249,14 @@ signed off before the artifact is switched off.
 | COUSR02C | online | `app/cbl/COUSR02C.cbl` | o5-useradmin |
 | COUSR03C | online | `app/cbl/COUSR03C.cbl` | o5-useradmin |
 | CSUTLDTC | subroutine | `app/cbl/CSUTLDTC.cbl` | 1c-platform |
+| CSUTLPWH | subroutine | `app/cbl/CSUTLPWH.cbl` | 1c-platform |
 | DBUNLDGS | subroutine+ims | `app/app-authorization-ims-db2-mq/cbl/DBUNLDGS.CBL` | x1-authorization |
 | PAUDBLOD | subroutine+ims | `app/app-authorization-ims-db2-mq/cbl/PAUDBLOD.CBL` | x1-authorization |
 | PAUDBUNL | subroutine+ims | `app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL` | x1-authorization |
 
 ## Totals
 
-- Transactions: 25; CSD files: 8; mapsets: 21
+- Transactions: 25; CSD files: 9; mapsets: 21
 - Control-M jobs: 10; CA-7 jobs: 17
-- JCL: 46; PROCs: 2; datasets: 31 (GDG bases: 10)
-- Programs: 44
+- JCL: 46; PROCs: 2; datasets: 32 (GDG bases: 10)
+- Programs: 46

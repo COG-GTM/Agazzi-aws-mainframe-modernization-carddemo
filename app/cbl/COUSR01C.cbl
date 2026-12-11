@@ -37,6 +37,8 @@
          05 WS-TRANID                  PIC X(04) VALUE 'CU01'.
          05 WS-MESSAGE                 PIC X(80) VALUE SPACES.
          05 WS-USRSEC-FILE             PIC X(08) VALUE 'USRSEC  '.
+         05 WS-USRPWD-FILE             PIC X(08) VALUE 'USRPWD  '.
+         05 WS-PWD-OLD-DATA            PIC X(128).
          05 WS-ERR-FLG                 PIC X(01) VALUE 'N'.
            88 ERR-FLG-ON                         VALUE 'Y'.
            88 ERR-FLG-OFF                        VALUE 'N'.
@@ -51,6 +53,8 @@
        COPY CSDAT01Y.
        COPY CSMSG01Y.
        COPY CSUSR01Y.
+       COPY CSUSR02Y.
+       COPY CSPWH01Y.
 
        COPY DFHAID.
        COPY DFHBMSCA.
@@ -154,9 +158,42 @@
                MOVE USERIDI  OF COUSR1AI TO SEC-USR-ID
                MOVE FNAMEI   OF COUSR1AI TO SEC-USR-FNAME
                MOVE LNAMEI   OF COUSR1AI TO SEC-USR-LNAME
-               MOVE PASSWDI  OF COUSR1AI TO SEC-USR-PWD
+               MOVE SPACES               TO SEC-USR-PWD
                MOVE USRTYPEI OF COUSR1AI TO SEC-USR-TYPE
+               PERFORM BUILD-USER-PWD-RECORD
+           END-IF
+
+           IF NOT ERR-FLG-ON
                PERFORM WRITE-USER-SEC-FILE
+           END-IF.
+
+      *----------------------------------------------------------------*
+      *                      BUILD-USER-PWD-RECORD
+      *----------------------------------------------------------------*
+       BUILD-USER-PWD-RECORD.
+
+           INITIALIZE SEC-PWD-DATA
+           MOVE SEC-USR-ID           TO SEC-PWD-USR-ID
+           SET SEC-PWD-ALGO-SHA256I  TO TRUE
+           SET PWH-FN-NEWSALT        TO TRUE
+           CALL 'CSUTLPWH' USING PWH-AREA
+           IF PWH-RC-OK
+               SET PWH-FN-HASH       TO TRUE
+               MOVE FUNCTION UPPER-CASE(PASSWDI OF COUSR1AI)
+                                     TO PWH-PASSWORD
+               CALL 'CSUTLPWH' USING PWH-AREA
+               MOVE SPACES           TO PWH-PASSWORD
+           END-IF
+
+           IF PWH-RC-OK
+               MOVE PWH-SALT         TO SEC-PWD-SALT
+               MOVE PWH-HASH         TO SEC-PWD-HASH
+           ELSE
+               MOVE 'Y'     TO WS-ERR-FLG
+               MOVE 'Unable to Add User...' TO
+                               WS-MESSAGE
+               MOVE -1       TO FNAMEL OF COUSR1AI
+               PERFORM SEND-USRADD-SCREEN
            END-IF.
 
       *----------------------------------------------------------------*
@@ -249,13 +286,28 @@
 
            EVALUATE WS-RESP-CD
                WHEN DFHRESP(NORMAL)
-                   PERFORM INITIALIZE-ALL-FIELDS
-                   MOVE SPACES             TO WS-MESSAGE
-                   MOVE DFHGREEN           TO ERRMSGC  OF COUSR1AO
-                   STRING 'User '     DELIMITED BY SIZE
-                          SEC-USR-ID  DELIMITED BY SPACE
-                          ' has been added ...' DELIMITED BY SIZE
-                     INTO WS-MESSAGE
+                   PERFORM STORE-USER-PWD-RECORD
+                   IF WS-RESP-CD = DFHRESP(NORMAL)
+                       PERFORM INITIALIZE-ALL-FIELDS
+                       MOVE SPACES             TO WS-MESSAGE
+                       MOVE DFHGREEN           TO ERRMSGC  OF COUSR1AO
+                       STRING 'User '     DELIMITED BY SIZE
+                              SEC-USR-ID  DELIMITED BY SPACE
+                              ' has been added ...' DELIMITED BY SIZE
+                         INTO WS-MESSAGE
+                   ELSE
+                       EXEC CICS DELETE
+                            DATASET   (WS-USRSEC-FILE)
+                            RIDFLD    (SEC-USR-ID)
+                            KEYLENGTH (LENGTH OF SEC-USR-ID)
+                            RESP      (WS-RESP-CD)
+                            RESP2     (WS-REAS-CD)
+                       END-EXEC
+                       MOVE 'Y'     TO WS-ERR-FLG
+                       MOVE 'Unable to Add User...' TO
+                                       WS-MESSAGE
+                       MOVE -1       TO FNAMEL OF COUSR1AI
+                   END-IF
                    PERFORM SEND-USRADD-SCREEN
                WHEN DFHRESP(DUPKEY)
                WHEN DFHRESP(DUPREC)
@@ -271,6 +323,43 @@
                                    WS-MESSAGE
                    MOVE -1       TO FNAMEL OF COUSR1AI
                    PERFORM SEND-USRADD-SCREEN
+           END-EVALUATE.
+
+      *----------------------------------------------------------------*
+      *                      STORE-USER-PWD-RECORD
+      *----------------------------------------------------------------*
+       STORE-USER-PWD-RECORD.
+
+           EXEC CICS READ
+                DATASET   (WS-USRPWD-FILE)
+                INTO      (WS-PWD-OLD-DATA)
+                LENGTH    (LENGTH OF WS-PWD-OLD-DATA)
+                RIDFLD    (SEC-PWD-USR-ID)
+                KEYLENGTH (LENGTH OF SEC-PWD-USR-ID)
+                UPDATE
+                RESP      (WS-RESP-CD)
+                RESP2     (WS-REAS-CD)
+           END-EXEC
+
+           EVALUATE WS-RESP-CD
+               WHEN DFHRESP(NORMAL)
+                   EXEC CICS REWRITE
+                        DATASET   (WS-USRPWD-FILE)
+                        FROM      (SEC-PWD-DATA)
+                        LENGTH    (LENGTH OF SEC-PWD-DATA)
+                        RESP      (WS-RESP-CD)
+                        RESP2     (WS-REAS-CD)
+                   END-EXEC
+               WHEN DFHRESP(NOTFND)
+                   EXEC CICS WRITE
+                        DATASET   (WS-USRPWD-FILE)
+                        FROM      (SEC-PWD-DATA)
+                        LENGTH    (LENGTH OF SEC-PWD-DATA)
+                        RIDFLD    (SEC-PWD-USR-ID)
+                        KEYLENGTH (LENGTH OF SEC-PWD-USR-ID)
+                        RESP      (WS-RESP-CD)
+                        RESP2     (WS-REAS-CD)
+                   END-EXEC
            END-EVALUATE.
 
       *----------------------------------------------------------------*

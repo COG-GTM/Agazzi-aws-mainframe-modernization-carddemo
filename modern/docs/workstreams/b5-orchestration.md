@@ -13,17 +13,17 @@ Fase: Fase 2 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-10 file, 1042 LOC totali (da `modern/ownership.yaml`):
+10 file, 1044 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
 | `app/cbl/COBSWAIT.cbl` | 13 | batch | — | MVSWAIT |
 | `app/jcl/CBADMCDJ.jcl` | 167 | — | — | — |
-| `app/jcl/CLOSEFIL.jcl` | 34 | — | — | — |
+| `app/jcl/CLOSEFIL.jcl` | 35 | — | — | — |
 | `app/jcl/FTPJCL.JCL` | 42 | — | — | — |
 | `app/jcl/INTRDRJ1.JCL` | 19 | — | — | — |
 | `app/jcl/INTRDRJ2.JCL` | 14 | — | — | — |
-| `app/jcl/OPENFIL.jcl` | 34 | — | — | — |
+| `app/jcl/OPENFIL.jcl` | 35 | — | — | — |
 | `app/jcl/WAITSTEP.jcl` | 27 | — | — | — |
 | `app/scheduler/CardDemo.ca7` | 571 | — | — | — |
 | `app/scheduler/CardDemo.controlm` | 93 | — | — | — |

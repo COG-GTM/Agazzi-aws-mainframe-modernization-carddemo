@@ -7061,6 +7061,19 @@
     },
     {
       "consumers": [
+        "CBUSR01C",
+        "COSGN00C",
+        "COUSR01C",
+        "COUSR02C",
+        "CSUTLPWH"
+      ],
+      "has_tabs": false,
+      "loc": 33,
+      "name": "CSPWH01Y",
+      "path": "app/cpy/CSPWH01Y.cpy"
+    },
+    {
+      "consumers": [
         "COACTUPC",
         "COTRTUPC"
       ],
@@ -7086,6 +7099,7 @@
     },
     {
       "consumers": [
+        "CBUSR01C",
         "COACTUPC",
         "COACTVWC",
         "COADM01C",
@@ -7102,9 +7116,21 @@
         "COUSR03C"
       ],
       "has_tabs": false,
-      "loc": 26,
+      "loc": 28,
       "name": "CSUSR01Y",
       "path": "app/cpy/CSUSR01Y.cpy"
+    },
+    {
+      "consumers": [
+        "CBUSR01C",
+        "COSGN00C",
+        "COUSR01C",
+        "COUSR02C"
+      ],
+      "has_tabs": false,
+      "loc": 28,
+      "name": "CSUSR02Y",
+      "path": "app/cpy/CSUSR02Y.cpy"
     },
     {
       "consumers": [
@@ -7721,6 +7747,12 @@
         "dsname": "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS",
         "group": "CARDDEMO",
         "name": "USRSEC",
+        "source": "app/csd/CARDDEMO.CSD"
+      },
+      {
+        "dsname": "AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS",
+        "group": "CARDDEMO",
+        "name": "USRPWD",
         "source": "app/csd/CARDDEMO.CSD"
       }
     ],
@@ -8418,6 +8450,16 @@
       "name": "AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS",
       "org": "INDEXED",
       "recordsize": "350 350",
+      "relate": null,
+      "type": "CLUSTER"
+    },
+    {
+      "defined_in": "DUSRSECJ",
+      "keys": "8,0",
+      "limit": null,
+      "name": "AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS",
+      "org": "INDEXED",
+      "recordsize": "128,128",
       "relate": null,
       "type": "CLUSTER"
     },
@@ -9746,6 +9788,15 @@
           "recordsize": "80,80",
           "relate": null,
           "type": "CLUSTER"
+        },
+        {
+          "keys": "8,0",
+          "limit": null,
+          "name": "AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS",
+          "org": "INDEXED",
+          "recordsize": "128,128",
+          "relate": null,
+          "type": "CLUSTER"
         }
       ],
       "job": "DUSRSECJ",
@@ -9842,6 +9893,70 @@
           "pgm": "IDCAMS",
           "proc": null,
           "step": "STEP03"
+        },
+        {
+          "dd": [
+            {
+              "dd": "SYSPRINT",
+              "disp": null,
+              "dsn": null
+            },
+            {
+              "dd": "SYSIN",
+              "disp": null,
+              "dsn": null
+            }
+          ],
+          "parm": null,
+          "pgm": "IDCAMS",
+          "proc": null,
+          "step": "STEP04"
+        },
+        {
+          "dd": [
+            {
+              "dd": "STEPLIB",
+              "disp": "SHR",
+              "dsn": "AWS.M2.CARDDEMO.LOADLIB"
+            },
+            {
+              "dd": "USRSEC",
+              "disp": "SHR",
+              "dsn": "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS"
+            },
+            {
+              "dd": "USRPWD",
+              "disp": "SHR",
+              "dsn": "AWS.M2.CARDDEMO.USRPWD.VSAM.KSDS"
+            },
+            {
+              "dd": "SYSOUT",
+              "disp": null,
+              "dsn": null
+            },
+            {
+              "dd": "SYSPRINT",
+              "disp": null,
+              "dsn": null
+            }
+          ],
+          "parm": null,
+          "pgm": "CBUSR01C",
+          "proc": null,
+          "step": "STEP05"
+        },
+        {
+          "dd": [
+            {
+              "dd": "DD01",
+              "disp": "(OLD,DELETE,DELETE)",
+              "dsn": "AWS.M2.CARDDEMO.USRSEC.PS"
+            }
+          ],
+          "parm": null,
+          "pgm": "IEFBR14",
+          "proc": null,
+          "step": "STEP06"
         }
       ]
     },
@@ -12943,6 +13058,25 @@
       "xctl": []
     },
     {
+      "calls": [
+        "CEE3ABD",
+        "CSUTLPWH"
+      ],
+      "cics_files": [],
+      "cics_ops": {},
+      "copybooks": [
+        "CSPWH01Y",
+        "CSUSR01Y",
+        "CSUSR02Y"
+      ],
+      "kind": "batch",
+      "link": [],
+      "loc": 120,
+      "name": "CBUSR01C",
+      "path": "app/cbl/CBUSR01C.cbl",
+      "xctl": []
+    },
+    {
       "calls": [],
       "cics_files": [
         "LIT-ACCTFILENAME",
@@ -13320,17 +13454,22 @@
       ]
     },
     {
-      "calls": [],
+      "calls": [
+        "CSUTLPWH"
+      ],
       "cics_files": [
+        "WS-USRPWD-FILE",
         "WS-USRSEC-FILE"
       ],
       "cics_ops": {
         "ASSIGN": 2,
-        "READ": 1,
+        "READ": 2,
         "RECEIVE MAP": 1,
         "RETURN": 2,
+        "REWRITE": 1,
         "SEND MAP": 1,
         "SEND TEXT": 1,
+        "UNLOCK": 3,
         "XCTL": 2
       },
       "copybooks": [
@@ -13339,13 +13478,15 @@
         "COTTL01Y",
         "CSDAT01Y",
         "CSMSG01Y",
+        "CSPWH01Y",
         "CSUSR01Y",
+        "CSUSR02Y",
         "DFHAID",
         "DFHBMSCA"
       ],
       "kind": "online",
       "link": [],
-      "loc": 172,
+      "loc": 248,
       "name": "COSGN00C",
       "path": "app/cbl/COSGN00C.cbl",
       "xctl": [
@@ -13494,15 +13635,21 @@
       ]
     },
     {
-      "calls": [],
+      "calls": [
+        "CSUTLPWH"
+      ],
       "cics_files": [
+        "WS-USRPWD-FILE",
         "WS-USRSEC-FILE"
       ],
       "cics_ops": {
+        "DELETE": 1,
+        "READ": 1,
         "RECEIVE MAP": 1,
         "RETURN": 1,
+        "REWRITE": 1,
         "SEND MAP": 1,
-        "WRITE": 1,
+        "WRITE": 2,
         "XCTL": 1
       },
       "copybooks": [
@@ -13511,13 +13658,15 @@
         "COUSR01",
         "CSDAT01Y",
         "CSMSG01Y",
+        "CSPWH01Y",
         "CSUSR01Y",
+        "CSUSR02Y",
         "DFHAID",
         "DFHBMSCA"
       ],
       "kind": "online",
       "link": [],
-      "loc": 198,
+      "loc": 274,
       "name": "COUSR01C",
       "path": "app/cbl/COUSR01C.cbl",
       "xctl": [
@@ -13525,16 +13674,21 @@
       ]
     },
     {
-      "calls": [],
+      "calls": [
+        "CSUTLPWH"
+      ],
       "cics_files": [
+        "WS-USRPWD-FILE",
         "WS-USRSEC-FILE"
       ],
       "cics_ops": {
-        "READ": 1,
+        "READ": 2,
         "RECEIVE MAP": 1,
         "RETURN": 1,
-        "REWRITE": 1,
+        "REWRITE": 2,
         "SEND MAP": 1,
+        "UNLOCK": 1,
+        "WRITE": 1,
         "XCTL": 1
       },
       "copybooks": [
@@ -13543,13 +13697,15 @@
         "COUSR02",
         "CSDAT01Y",
         "CSMSG01Y",
+        "CSPWH01Y",
         "CSUSR01Y",
+        "CSUSR02Y",
         "DFHAID",
         "DFHBMSCA"
       ],
       "kind": "online",
       "link": [],
-      "loc": 303,
+      "loc": 383,
       "name": "COUSR02C",
       "path": "app/cbl/COUSR02C.cbl",
       "xctl": [
@@ -13559,14 +13715,16 @@
     {
       "calls": [],
       "cics_files": [
+        "WS-USRPWD-FILE",
         "WS-USRSEC-FILE"
       ],
       "cics_ops": {
-        "DELETE": 1,
+        "DELETE": 2,
         "READ": 1,
         "RECEIVE MAP": 1,
         "RETURN": 1,
         "SEND MAP": 1,
+        "UNLOCK": 1,
         "XCTL": 1
       },
       "copybooks": [
@@ -13581,7 +13739,7 @@
       ],
       "kind": "online",
       "link": [],
-      "loc": 251,
+      "loc": 264,
       "name": "COUSR03C",
       "path": "app/cbl/COUSR03C.cbl",
       "xctl": [
@@ -13598,6 +13756,23 @@
       "loc": 114,
       "name": "CSUTLDTC",
       "path": "app/cbl/CSUTLDTC.cbl",
+      "xctl": []
+    },
+    {
+      "calls": [
+        "CSNBOWH",
+        "CSNBRNG"
+      ],
+      "cics_files": [],
+      "cics_ops": {},
+      "copybooks": [
+        "CSPWH01Y"
+      ],
+      "kind": "subroutine",
+      "link": [],
+      "loc": 137,
+      "name": "CSUTLPWH",
+      "path": "app/cbl/CSUTLPWH.cbl",
       "xctl": []
     },
     {
@@ -14096,14 +14271,14 @@
     ]
   },
   "totals": {
-    "batch": 14,
+    "batch": 15,
     "bms_mapsets": 21,
-    "cobol_loc": 23550,
-    "copybooks": 65,
+    "cobol_loc": 24052,
+    "copybooks": 67,
     "jcl": 46,
     "online": 25,
-    "programs": 44,
-    "subroutines": 5,
+    "programs": 46,
+    "subroutines": 6,
     "transactions": 25
   },
   "transactions": [

@@ -62,6 +62,14 @@ class AppUserCredentialServiceTest {
     users.get("USER0004").setSecUsrPwd(null);
     assertThat(service.authenticate("USER0004", "PASSWORD").outcome())
         .isEqualTo(Outcome.WRONG_PASSWORD);
+    // blank = cleartext moved to the USRPWD hash by CBUSR01C; an empty password must not match it
+    users.get("USER0004").setSecUsrPwd("        ");
+    assertThat(service.authenticate("USER0004", "").outcome()).isEqualTo(Outcome.WRONG_PASSWORD);
+    assertThat(service.authenticate("USER0004", "        ").outcome())
+        .isEqualTo(Outcome.WRONG_PASSWORD);
+    // a hash of an empty password (e.g. a blank marker bcrypt-ed at cutover) never signs on
+    users.get("USER0004").setSecUsrPwd(service.encode(""));
+    assertThat(service.authenticate("USER0004", "").outcome()).isEqualTo(Outcome.WRONG_PASSWORD);
   }
 
   @Test

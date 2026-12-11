@@ -144,6 +144,7 @@ CardDemo includes several optional modules that extend the base functionality:
      | AWS.M2.CARDDEMO.TCATBALF.PS       | Transaction Category Balance                 | CVTRA01Y     | FB     |     50 |
 
 5. **Initialize the Environment**
+   - `DUSRSECJ` runs `CBUSR01C` (which calls `CSUTLPWH`) to hash the seed passwords, so compile those two programs into `AWS.M2.CARDDEMO.LOADLIB` (step 6) before running it
    - Execute the following JCLs in sequence:
 
      | Jobname  | Purpose                                           | Optional Module |

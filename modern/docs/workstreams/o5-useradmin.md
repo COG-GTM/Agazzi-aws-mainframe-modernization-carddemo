@@ -13,7 +13,7 @@ Fase: Fase 3 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-12 file, 3924 LOC totali (da `modern/ownership.yaml`):
+12 file, 4121 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
@@ -22,9 +22,9 @@ Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` 
 | `app/bms/COUSR02.bms` | 169 | — | — | — |
 | `app/bms/COUSR03.bms` | 153 | — | — | — |
 | `app/cbl/COUSR00C.cbl` | 531 | online | COCOM01Y, COTTL01Y, COUSR00, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM |
-| `app/cbl/COUSR01C.cbl` | 198 | online | COCOM01Y, COTTL01Y, COUSR01, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM |
-| `app/cbl/COUSR02C.cbl` | 303 | online | COCOM01Y, COTTL01Y, COUSR02, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM |
-| `app/cbl/COUSR03C.cbl` | 251 | online | COCOM01Y, COTTL01Y, COUSR03, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM |
+| `app/cbl/COUSR01C.cbl` | 274 | online | COCOM01Y, COTTL01Y, COUSR01, CSDAT01Y, CSMSG01Y, CSPWH01Y, CSUSR01Y, CSUSR02Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, CSUTLPWH |
+| `app/cbl/COUSR02C.cbl` | 383 | online | COCOM01Y, COTTL01Y, COUSR02, CSDAT01Y, CSMSG01Y, CSPWH01Y, CSUSR01Y, CSUSR02Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, CSUTLPWH |
+| `app/cbl/COUSR03C.cbl` | 264 | online | COCOM01Y, COTTL01Y, COUSR03, CSDAT01Y, CSMSG01Y, CSUSR01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM |
 | `app/cpy-bms/COUSR00.CPY` | 728 | — | — | — |
 | `app/cpy-bms/COUSR01.CPY` | 164 | — | — | — |
 | `app/cpy-bms/COUSR02.CPY` | 164 | — | — | — |
