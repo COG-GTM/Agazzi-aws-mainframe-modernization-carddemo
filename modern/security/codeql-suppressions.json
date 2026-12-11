@@ -6,6 +6,11 @@
   },
   {
     "rule": "java/relative-path-command",
+    "path": "modern/carddemo-parity/src/test/java/com/carddemo/parity/security/OwnershipCheckRegressionTest.java",
+    "reason": "Test-only code, never shipped: runs the OWNCHK GnuCOBOL regression script from the checked-out repo in CI."
+  },
+  {
+    "rule": "java/relative-path-command",
     "path": "modern/carddemo-app/src/test/java/com/carddemo/security/TlsProfileIT.java",
     "reason": "Test-only code, never shipped: invokes openssl from PATH to generate a throw-away self-signed certificate."
   },
