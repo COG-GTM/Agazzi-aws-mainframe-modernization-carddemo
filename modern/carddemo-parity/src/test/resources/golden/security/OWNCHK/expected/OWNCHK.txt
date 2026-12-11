@@ -1,0 +1,27 @@
+W|COACTUPC|COPY|OK
+W|COACTUPC|9000-READ-ACCT|CHECK-BEFORE-IO
+W|COACTUPC|9600-WRITE-PROCESSING|CHECK-BEFORE-IO
+W|COACTVWC|COPY|OK
+W|COACTVWC|9000-READ-ACCT|CHECK-BEFORE-IO
+W|COCRDLIC|COPY|OK
+W|COCRDLIC|9500-FILTER-RECORDS|CHECK-BEFORE-IO
+W|COCRDUPC|COPY|OK
+W|COCRDUPC|9000-READ-DATA|CHECK-BEFORE-IO
+W|COCRDUPC|9200-WRITE-PROCESSING|CHECK-BEFORE-IO
+S|USER0001|U|00000000001|                |GRANTED|own account
+S|USER0001|U|00000000002|                |DENIED|other customer's account
+S|USER0001|U|           |9680294154603697|GRANTED|own card
+S|USER0001|U|           |0923877193247330|DENIED|other customer's card
+S|USER0001|U|00000000001|9680294154603697|GRANTED|own account and card
+S|USER0001|U|00000000001|0923877193247330|DENIED|own account with other customer's card
+S|USER0001|U|00000000002|9680294154603697|DENIED|own card under other customer's account
+S|USER0001|U|99999999999|                |DENIED|account not in xref
+S|USER0001|U|           |                |DENIED|no account or card
+S|USER0001|A|00000000002|                |DENIED|forged admin type in commarea
+S|USER0002|U|00000000002|                |GRANTED|second user own account
+S|USER0002|U|00000000001|                |DENIED|second user other customer's account
+S|        |U|00000000001|                |DENIED|blank user from EIBCALEN=0 init
+S|NOUSER01|U|00000000001|                |DENIED|unknown user
+S|ADMIN001|A|00000000002|                |GRANTED|admin any account
+S|ADMIN001|A|           |0923877193247330|GRANTED|admin any card
+S|ADMIN001|U|00000000002|                |DENIED|admin signed on as user type has no customer

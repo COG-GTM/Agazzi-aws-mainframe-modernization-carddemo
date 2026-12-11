@@ -1,0 +1,20 @@
+# USER---- T ACCT------- CARD------------ LABEL (fixed columns; blank field = spaces)
+# Seed bindings (app/jcl/DUSRSECJ.jcl): USER000n -> customer 00000000n; ADMIN00n unbound.
+# cardxref: cust 1 = acct 00000000001 / card 9680294154603697, cust 2 = acct 00000000002 / card 0923877193247330.
+USER0001 U 00000000001                  own account
+USER0001 U 00000000002                  other customer's account
+USER0001 U             9680294154603697 own card
+USER0001 U             0923877193247330 other customer's card
+USER0001 U 00000000001 9680294154603697 own account and card
+USER0001 U 00000000001 0923877193247330 own account with other customer's card
+USER0001 U 00000000002 9680294154603697 own card under other customer's account
+USER0001 U 99999999999                  account not in xref
+USER0001 U                              no account or card
+USER0001 A 00000000002                  forged admin type in commarea
+USER0002 U 00000000002                  second user own account
+USER0002 U 00000000001                  second user other customer's account
+         U 00000000001                  blank user from EIBCALEN=0 init
+NOUSER01 U 00000000001                  unknown user
+ADMIN001 A 00000000002                  admin any account
+ADMIN001 A             0923877193247330 admin any card
+ADMIN001 U 00000000002                  admin signed on as user type has no customer

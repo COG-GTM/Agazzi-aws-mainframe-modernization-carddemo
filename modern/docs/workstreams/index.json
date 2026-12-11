@@ -15,8 +15,8 @@
       "base": "migration/phase-1-4",
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/1a-copybook.md",
-      "legacy_files": 22,
-      "legacy_loc": 693
+      "legacy_files": 24,
+      "legacy_loc": 838
     },
     {
       "id": "1b-datamigration",
@@ -164,7 +164,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/o2-account.md",
       "legacy_files": 7,
-      "legacy_loc": 8517
+      "legacy_loc": 8561
     },
     {
       "id": "o3-card",
@@ -180,7 +180,7 @@
       "pr_target": "migration/phase-1-4",
       "prompt_file": "modern/docs/workstreams/o3-card.md",
       "legacy_files": 9,
-      "legacy_loc": 5563
+      "legacy_loc": 5617
     },
     {
       "id": "o4-transaction",

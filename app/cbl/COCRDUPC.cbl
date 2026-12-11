@@ -357,6 +357,8 @@
                                                                                 
       *CUSTOMER LAYOUT                                                          
        COPY CVCUS01Y.                                                           
+      *OWNERSHIP CHECK (USER -> CUSTOMER -> ACCOUNT/CARD)
+       COPY CSOWNWSY.
                                                                                 
        LINKAGE SECTION.                                                         
        01  DFHCOMMAREA.                                                         
@@ -990,6 +992,8 @@
                  PERFORM 9200-WRITE-PROCESSING                                  
                     THRU 9200-WRITE-PROCESSING-EXIT                             
                  EVALUATE TRUE                                                  
+                    WHEN OWN-ACCESS-DENIED
+                       SET CCUP-CHANGES-OKAYED-BUT-FAILED TO TRUE
                     WHEN COULD-NOT-LOCK-FOR-UPDATE                              
                          SET CCUP-CHANGES-OKAYED-LOCK-ERROR TO TRUE             
                     WHEN LOCKED-BUT-UPDATE-FAILED                               
@@ -1346,6 +1350,18 @@
            MOVE CC-ACCT-ID              TO CCUP-OLD-ACCTID                      
            MOVE CC-CARD-NUM             TO CCUP-OLD-CARDID                      
                                                                                 
+           MOVE CC-ACCT-ID           TO OWN-CHK-ACCT-ID-X
+           MOVE CC-CARD-NUM          TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET INPUT-ERROR            TO TRUE
+              SET FLG-ACCTFILTER-NOT-OK  TO TRUE
+              SET FLG-CARDFILTER-NOT-OK  TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9000-READ-DATA-EXIT
+           END-IF
+
            PERFORM 9100-GETCARD-BYACCTCARD                                      
               THRU 9100-GETCARD-BYACCTCARD-EXIT                                 
                                                                                 
@@ -1418,6 +1434,22 @@
                                                                                 
                                                                                 
        9200-WRITE-PROCESSING.                                                   
+           IF CC-ACCT-ID IS NOT NUMERIC
+           OR CC-ACCT-ID-N EQUAL ZEROES
+              SET INPUT-ERROR            TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9200-WRITE-PROCESSING-EXIT
+           END-IF
+           MOVE CC-ACCT-ID           TO OWN-CHK-ACCT-ID-X
+           MOVE CC-CARD-NUM          TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET INPUT-ERROR            TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9200-WRITE-PROCESSING-EXIT
+           END-IF
+
                                                                                 
       *    Read the Card file                                                   
       *                                                                         
@@ -1555,6 +1587,9 @@
            EXIT                                                                 
            .                                                                    
                                                                                 
+
+      *SHARED ACCOUNT/CARD OWNERSHIP CHECK
+       COPY CSOWNPDY.
       *
       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:12:33 CDT
       *

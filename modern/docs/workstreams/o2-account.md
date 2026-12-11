@@ -13,14 +13,14 @@ Fase: Fase 3 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-7 file, 8517 LOC totali (da `modern/ownership.yaml`):
+7 file, 8561 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
 | `app/bms/COACTUP.bms` | 512 | — | — | — |
 | `app/bms/COACTVW.bms` | 378 | — | — | — |
-| `app/cbl/COACTUPC.cbl` | 3368 | online | COACTUP, COCOM01Y, COTTL01Y, CSDAT01Y, CSLKPCDY, CSMSG01Y, CSMSG02Y, CSSETATY, CSSTRPFY, CSUSR01Y, CSUTLDPY, CSUTLDWY, CVACT01Y, CVACT03Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COCRDSLC, COCRDUPC, COMEN01C |
-| `app/cbl/COACTVWC.cbl` | 703 | online | COACTVW, COCOM01Y, COTTL01Y, CSDAT01Y, CSMSG01Y, CSMSG02Y, CSSTRPFY, CSUSR01Y, CVACT01Y, CVACT02Y, CVACT03Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COCRDSLC, COCRDUPC, COMEN01C |
+| `app/cbl/COACTUPC.cbl` | 3391 | online | COACTUP, COCOM01Y, COTTL01Y, CSDAT01Y, CSLKPCDY, CSMSG01Y, CSMSG02Y, CSOWNPDY, CSOWNWSY, CSSETATY, CSSTRPFY, CSUSR01Y, CSUTLDPY, CSUTLDWY, CVACT01Y, CVACT03Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COCRDSLC, COCRDUPC, COMEN01C |
+| `app/cbl/COACTVWC.cbl` | 715 | online | COACTVW, COCOM01Y, COTTL01Y, CSDAT01Y, CSMSG01Y, CSMSG02Y, CSOWNPDY, CSOWNWSY, CSSTRPFY, CSUSR01Y, CVACT01Y, CVACT02Y, CVACT03Y, CVCRD01Y, CVCUS01Y, DFHAID, DFHBMSCA | CDEMO-TO-PROGRAM, COCRDLIC, COCRDSLC, COCRDUPC, COMEN01C |
 | `app/cpy-bms/COACTUP.CPY` | 668 | — | — | — |
 | `app/cpy-bms/COACTVW.CPY` | 464 | — | — | — |
 | `app/cpy/CSLKPCDY.cpy` | 1318 | — | — | — |

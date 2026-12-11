@@ -43,6 +43,8 @@
       * General CICS related                                                    
       ******************************************************************        
                                                                                 
+         05 WS-SAVE-USER-ID                       PIC X(08).
+         05 WS-SAVE-USER-TYPE                     PIC X(01).
          05 WS-CICS-PROCESSNG-VARS.                                             
             07 WS-RESP-CD                          PIC S9(09) COMP              
                                                    VALUE ZEROS.                 
@@ -288,6 +290,8 @@
                                                                                 
       *CARD RECORD LAYOUT                                                       
        COPY CVACT02Y.                                                           
+      *OWNERSHIP CHECK (USER -> CUSTOMER -> ACCOUNT/CARD)
+       COPY CSOWNWSY.
                                                                                 
        LINKAGE SECTION.                                                         
        01  DFHCOMMAREA.                                                         
@@ -459,11 +463,14 @@
                WHEN CDEMO-PGM-REENTER AND                                       
                     CDEMO-FROM-PROGRAM NOT EQUAL LIT-THISPGM                    
                                                                                 
+                    MOVE CDEMO-USER-ID       TO WS-SAVE-USER-ID
+                    MOVE CDEMO-USER-TYPE     TO WS-SAVE-USER-TYPE
                     INITIALIZE CARDDEMO-COMMAREA                                
                                WS-THIS-PROGCOMMAREA                             
                     MOVE LIT-THISTRANID      TO CDEMO-FROM-TRANID               
                     MOVE LIT-THISPGM         TO CDEMO-FROM-PROGRAM              
-                    SET CDEMO-USRTYP-USER    TO TRUE                            
+                    MOVE WS-SAVE-USER-ID     TO CDEMO-USER-ID
+                    MOVE WS-SAVE-USER-TYPE   TO CDEMO-USER-TYPE
                     SET CDEMO-PGM-ENTER      TO TRUE                            
                     MOVE LIT-THISMAP         TO CDEMO-LAST-MAP                  
                     MOVE LIT-THISMAPSET      TO CDEMO-LAST-MAPSET               
@@ -1403,6 +1410,15 @@
            ELSE                                                                 
              CONTINUE                                                           
            END-IF                                                               
+
+           MOVE CARD-ACCT-ID         TO OWN-CHK-ACCT-ID
+           MOVE CARD-NUM             TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET WS-EXCLUDE-THIS-RECORD TO TRUE
+              GO TO 9500-FILTER-RECORDS-EXIT
+           END-IF
                                                                                 
            .                                                                    
                                                                                 
@@ -1454,6 +1470,9 @@
            .                                                                    
                                                                                 
                                                                                 
+
+      *SHARED ACCOUNT/CARD OWNERSHIP CHECK
+       COPY CSOWNPDY.
       *
       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:12:33 CDT
       *

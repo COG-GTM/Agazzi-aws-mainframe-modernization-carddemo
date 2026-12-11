@@ -13,7 +13,7 @@ Fase: Fase 1 del piano `docs/MIGRATION_PLAN_JAVA21.md` (leggi §3, §4, §11 e l
 Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` (POM padre), `modern/carddemo-contracts/**`, `modern/carddemo-domain/**` esistenti, `V1__baseline.sql`, `V2__seed_sample_data.sql`, `V3__spring_batch_metadata.sql`, né nulla sotto `app/`. Le dipendenze si aggiungono SOLO nel `pom.xml` del tuo modulo (versioni già gestite nel `dependencyManagement` del padre). Qualunque file toccato fuori perimetro è una **violazione di confine** da dichiarare nel messaggio finale.
 
 ## Sorgenti legacy da migrare
-22 file, 693 LOC totali (da `modern/ownership.yaml`):
+24 file, 838 LOC totali (da `modern/ownership.yaml`):
 
 | File | LOC | Tipo | COPY | CALL/XCTL/LINK |
 |---|---|---|---|---|
@@ -21,6 +21,8 @@ Tutto il resto è **read-only**: in particolare NON modificare `modern/pom.xml` 
 | `app/cpy/COTTL01Y.cpy` | 27 | — | — | — |
 | `app/cpy/CSMSG01Y.cpy` | 24 | — | — | — |
 | `app/cpy/CSMSG02Y.cpy` | 35 | — | — | — |
+| `app/cpy/CSOWNPDY.cpy` | 101 | — | — | — |
+| `app/cpy/CSOWNWSY.cpy` | 44 | — | — | — |
 | `app/cpy/CSSETATY.cpy` | 30 | — | — | — |
 | `app/cpy/CSSTRPFY.cpy` | 85 | — | — | — |
 | `app/cpy/CSUSR01Y.cpy` | 26 | — | — | — |

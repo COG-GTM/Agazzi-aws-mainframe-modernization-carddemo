@@ -644,6 +644,8 @@
 
       *CUSTOMER LAYOUT
        COPY CVCUS01Y.
+      *OWNERSHIP CHECK (USER -> CUSTOMER -> ACCOUNT/CARD)
+       COPY CSOWNWSY.
 
       ******************************************************************
       *Application Commmarea Copybook
@@ -2604,6 +2606,8 @@
                  PERFORM 9600-WRITE-PROCESSING
                     THRU 9600-WRITE-PROCESSING-EXIT
                  EVALUATE TRUE
+                    WHEN OWN-ACCESS-DENIED
+                       SET ACUP-CHANGES-OKAYED-BUT-FAILED TO TRUE
                     WHEN COULD-NOT-LOCK-ACCT-FOR-UPDATE
                          SET ACUP-CHANGES-OKAYED-LOCK-ERROR TO TRUE
                     WHEN LOCKED-BUT-UPDATE-FAILED
@@ -3611,6 +3615,17 @@
 
            SET  WS-NO-INFO-MESSAGE      TO TRUE
 
+           MOVE CC-ACCT-ID           TO OWN-CHK-ACCT-ID-X
+           MOVE SPACES               TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET INPUT-ERROR            TO TRUE
+              SET FLG-ACCTFILTER-NOT-OK  TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9000-READ-ACCT-EXIT
+           END-IF
+
            MOVE CC-ACCT-ID              TO ACUP-OLD-ACCT-ID
                                            WS-CARD-RID-ACCT-ID
 
@@ -3886,6 +3901,16 @@
            EXIT
            .
        9600-WRITE-PROCESSING.
+
+           MOVE CC-ACCT-ID           TO OWN-CHK-ACCT-ID-X
+           MOVE SPACES               TO OWN-CHK-CARD-NUM
+           PERFORM 9900-CHECK-OWNERSHIP
+              THRU 9900-CHECK-OWNERSHIP-EXIT
+           IF OWN-ACCESS-DENIED
+              SET INPUT-ERROR            TO TRUE
+              MOVE OWN-LIT-DENIED-MSG    TO WS-RETURN-MSG
+              GO TO 9600-WRITE-PROCESSING-EXIT
+           END-IF
 
       *    Read the account file for update
 
@@ -4231,6 +4256,9 @@
       ******************************************************************
        COPY CSUTLDPY
            .
+
+      *SHARED ACCOUNT/CARD OWNERSHIP CHECK
+       COPY CSOWNPDY.
       *
       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:12:32 CDT
       *
